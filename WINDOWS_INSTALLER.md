@@ -4,7 +4,7 @@
 
 The Windows installer is built from the project with PyInstaller (one-folder mode) and Inno Setup. It creates:
 
-`installer-output/AFTERGLOW-FM-Setup-1.0.1.exe`
+`installer-output/AFTERGLOW-FM-Setup-1.0.2.exe`
 
 The Setup program installs the app under the current Windows user's Local AppData Programs folder. It does not require the user to install Python separately.
 
@@ -40,13 +40,13 @@ Then run `.\build_windows.ps1` again.
 
 After committing and pushing the packaging files:
 
-1. Create a new GitHub Release tagged `v1.0.1` (the existing `v1.0.0` release stays unchanged).
+1. Create a new GitHub Release tagged `v1.0.2` (the existing `v1.0.0` release stays unchanged).
 2. Open the repository on GitHub.
 3. Select **Actions → Build Windows installer**.
 3. Choose **Run workflow** on branch `main`.
-5. Keep `release_tag` as `v1.0.1` to attach the finished installer to the new release.
+5. Keep `release_tag` as `v1.0.2` to attach the finished installer to the new release.
 6. Click **Run workflow** and wait for the workflow to complete.
-7. Open **Releases → v1.0.1**. The asset `AFTERGLOW-FM-Setup-1.0.1.exe` should be attached.
+7. Open **Releases → v1.0.2**. The asset `AFTERGLOW-FM-Setup-1.0.2.exe` should be attached.
 8. You can also download the build artifact from the completed Actions run.
 
 The workflow uses a Windows runner so it builds a native Windows executable. A Linux/macOS build does not produce a Windows `.exe`.
@@ -64,7 +64,7 @@ The source/development build stores `afterglow_library.db` and `covers/` beside 
 
 The migration helper copies both the SQLite database and cover files, then updates saved cover paths in the copied database. It does not alter the original project database or covers.
 
-1. Install AFTERGLOW FM 1.0.1.
+1. Install AFTERGLOW FM 1.0.2.
 2. Close the installed player if it is running.
 3. Open PowerShell in your existing `afterglow_fm` source folder.
 4. Activate the existing virtual environment, or run its Python executable directly.

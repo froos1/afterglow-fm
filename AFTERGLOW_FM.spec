@@ -14,6 +14,8 @@ binaries = list(av_binaries)
 
 hiddenimports = list(av_hidden)
 hiddenimports += collect_submodules("mutagen")
+# NumPy/SciPy use unittest in their testing / array-API compatibility imports.
+hiddenimports += collect_submodules("unittest")
 hiddenimports += [
     "PySide6.QtCore",
     "PySide6.QtGui",
@@ -30,7 +32,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "unittest"],
+    excludes=["tkinter"],
     noarchive=False,
 )
 

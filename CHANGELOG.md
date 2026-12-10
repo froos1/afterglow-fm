@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.2 — Windows startup fix
+
+- Fixed the PyInstaller build excluding Python's standard-library `unittest` module, which NumPy/SciPy require at runtime.
+- Explicitly collect `unittest` submodules in the frozen application.
+- Added an executable self-test in the Windows build workflow to catch missing bundled imports before publishing the installer.
+- Rebuilt installer filename: `AFTERGLOW-FM-Setup-1.0.2.exe`.
+
+
 ## v1.0.0 — First Release
 
 - Local desktop music player built with Python and PySide6.

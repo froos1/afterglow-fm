@@ -12,6 +12,11 @@ if ($LASTEXITCODE -ne 0) { throw "Installing build requirements failed." }
 python -m PyInstaller --noconfirm --clean AFTERGLOW_FM.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 
+$testExe = "dist\AFTERGLOW FM\AFTERGLOW FM.exe"
+if (-not (Test-Path -LiteralPath $testExe)) { throw "Frozen app executable not found: $testExe" }
+& $testExe --self-test
+if ($LASTEXITCODE -ne 0) { throw "Frozen app self-test failed with exit code $LASTEXITCODE" }
+
 New-Item -ItemType Directory -Force -Path "installer-output" | Out-Null
 
 $innoCandidates = @(
@@ -35,7 +40,7 @@ Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
 & $iscc "installer\AFTERGLOW_FM.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.1.exe"
+$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.2.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }
