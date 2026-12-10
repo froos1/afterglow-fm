@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.3 — Packaged startup diagnostics
+
+- Added a persistent import self-test report in the Windows temporary directory.
+- GitHub Actions now prints the exact failing import and traceback when the frozen executable fails its smoke test.
+- Installer output is versioned as `AFTERGLOW-FM-Setup-1.0.3.exe`.
+
+
 ## v1.0.2 — Windows startup fix
 
 - Fixed the PyInstaller build excluding Python's standard-library `unittest` module, which NumPy/SciPy require at runtime.

@@ -12,7 +12,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-9b82a8">
   <img alt="UI" src="https://img.shields.io/badge/UI-PySide6-9b6588">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20Desktop-392c46">
-  <img alt="Release" src="https://img.shields.io/badge/Release-v1.0.2-b96580">
+  <img alt="Release" src="https://img.shields.io/badge/Release-v1.0.3-b96580">
 </p>
 
 AFTERGLOW FM — персональный музыкальный плеер для локальной коллекции. Музыка остаётся на компьютере: приложение не загружает аудиофайлы на сервер.
@@ -30,7 +30,7 @@ AFTERGLOW FM — персональный музыкальный плеер дл
 
 ## Установка для Windows
 
-Скачай `AFTERGLOW-FM-Setup-1.0.2.exe` из [GitHub Releases](https://github.com/froos1/afterglow-fm/releases/tag/v1.0.2), запусти установщик и следуй подсказкам.
+Скачай `AFTERGLOW-FM-Setup-1.0.3.exe` из [GitHub Releases](https://github.com/froos1/afterglow-fm/releases/tag/v1.0.3), запусти установщик и следуй подсказкам.
 
 Установщик включает Python-приложение и его зависимости; отдельная установка Python для обычного запуска не нужна.
 
