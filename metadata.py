@@ -1,5 +1,6 @@
 from pathlib import Path
 import hashlib
+import sys
 
 try:
     from mutagen import File as MutagenFile
@@ -8,7 +9,22 @@ except ImportError:
 
 APP_DIR = Path(__file__).resolve().parent
 COVER_DIR = APP_DIR / "covers"
-COVER_DIR.mkdir(exist_ok=True)
+
+
+def _runtime_cover_dir():
+    # Album artwork is user data; do not write into the install directory.
+    if getattr(sys, "frozen", False):
+        from PySide6.QtCore import QStandardPaths
+
+        app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
+        if not app_data:
+            app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW FM")
+        cover_dir = Path(app_data) / "covers"
+    else:
+        cover_dir = COVER_DIR
+
+    cover_dir.mkdir(parents=True, exist_ok=True)
+    return cover_dir
 
 def _first_tag(tags, key, fallback):
     try:
@@ -68,7 +84,7 @@ def read_metadata(file_path):
                 suffix = ".jpg"
                 if image_data.startswith(b"\\x89PNG"):
                     suffix = ".png"
-                target = COVER_DIR / (digest + suffix)
+                target = _runtime_cover_dir() / (digest + suffix)
                 target.write_bytes(image_data)
                 cover_path = str(target)
         except Exception:

@@ -1,13 +1,22 @@
 # Changelog
 
-## v1.0.0 — Initial GitHub release
+## v1.0.0 — First Release
 
 - Local desktop music player built with Python and PySide6.
 - Local library, search, playlists and favorites.
 - DSP equalizer with custom saved presets.
 - Audio spectrum visualization.
-- User-selectable banner images and animation effects.
+- Customizable background images and animation effects.
 - Dark VHS / synthwave visual theme.
-- GitHub dependency update and security-check configuration.
 
-> Release note: the source snapshot is published for personal use and feedback. Confirm compatibility on your own machine and review the current README before installing.
+## v1.0.1 — Windows installer and app-data storage
+
+- Added a Windows Setup.exe build pipeline.
+- Installer stores the library database and album art in per-user AppData.
+
+## Packaging update (post-release build tooling)
+
+- Added PyInstaller one-folder build configuration.
+- Added Inno Setup installer script and local PowerShell build helper.
+- Added a Windows GitHub Actions workflow to build `AFTERGLOW-FM-Setup-1.0.0.exe`.
+- Moved frozen-app database and album art storage to the per-user AppData folder.

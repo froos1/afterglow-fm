@@ -1,12 +1,32 @@
 import sqlite3
 import json
+import sys
 from pathlib import Path
 
 DB_PATH = Path(__file__).with_name("afterglow_library.db")
 
+
+def _runtime_database_path():
+    # Keep the development database beside the source code. In a frozen
+    # Windows installation, write to the user's AppData directory instead
+    # of the read-only/replaceable Program Files installation folder.
+    if not getattr(sys, "frozen", False):
+        return DB_PATH
+
+    from PySide6.QtCore import QStandardPaths
+
+    app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
+    if not app_data:
+        app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW FM")
+
+    data_dir = Path(app_data)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    return data_dir / "afterglow_library.db"
+
+
 class LibraryDB:
     def __init__(self):
-        self.conn = sqlite3.connect(DB_PATH)
+        self.conn = sqlite3.connect(_runtime_database_path())
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         self._initialize()
