@@ -1,0 +1,12 @@
+Expected installed layout:
+
+AFTERGLOW FM/
+├── AFTERGLOW FM.exe
+├── _internal/
+│   ├── python311.dll
+│   ├── PySide6/
+│   ├── numpy/
+│   ├── scipy/
+│   └── other bundled runtime files
+├── unins000.exe
+└── unins000.dat

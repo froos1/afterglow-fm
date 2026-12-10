@@ -1,5 +1,5 @@
 #define MyAppName "AFTERGLOW FM"
-#define MyAppVersion "1.0.4"
+#define MyAppVersion "1.0.5"
 #define MyAppPublisher "AFTERGLOW"
 #define MyAppExeName "AFTERGLOW FM.exe"
 
@@ -16,7 +16,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\installer-output
-OutputBaseFilename=AFTERGLOW-FM-Setup-1.0.4
+OutputBaseFilename=AFTERGLOW-FM-Setup-1.0.5
 SetupIconFile=..\assets\afterglow.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
@@ -34,7 +34,11 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
-Source: "..\dist\AFTERGLOW FM\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Install the launcher explicitly in the application root. This is separate
+; from PyInstaller 6's _internal runtime folder.
+Source: "..\dist\AFTERGLOW FM\AFTERGLOW FM.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Copy Python, Qt, SciPy, NumPy, PyAV and all other collected runtime files.
+Source: "..\dist\AFTERGLOW FM\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.5 — Installer launcher packaging fix
+
+- Install the main `AFTERGLOW FM.exe` explicitly into the installation root.
+- Copy PyInstaller's `_internal` runtime directory separately and recursively.
+- Verify the executable and `python311.dll` are present before creating Setup.exe.
+
+
 ## v1.0.4 — Visible Windows startup diagnostics
 
 - Added a separate console-enabled PyInstaller build used only for CI smoke tests.

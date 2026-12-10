@@ -32,6 +32,13 @@ if (-not (Select-String -Path $testLog -Pattern "^RESULT: SUCCESS$" -Quiet)) {
     throw "Frozen diagnostic self-test report did not succeed."
 }
 
+
+$buildDir = "dist\AFTERGLOW FM"
+$installerExe = Join-Path $buildDir "AFTERGLOW FM.exe"
+$pythonDll = Join-Path $buildDir "_internal\python311.dll"
+if (-not (Test-Path -LiteralPath $installerExe)) { throw "PyInstaller app executable is missing: $installerExe" }
+if (-not (Test-Path -LiteralPath $pythonDll)) { throw "PyInstaller Python runtime DLL is missing: $pythonDll" }
+
 New-Item -ItemType Directory -Force -Path "installer-output" | Out-Null
 
 $innoCandidates = @(
@@ -55,7 +62,7 @@ Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
 & $iscc "installer\AFTERGLOW_FM.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe"
+$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }

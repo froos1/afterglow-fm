@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.4). Leave blank to build only."
+        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.5). Leave blank to build only."
         required: false
-        default: "v1.0.4"
+        default: "v1.0.5"
         type: string
 
 permissions:
@@ -93,6 +93,18 @@ jobs:
           }
         shell: pwsh
 
+
+      - name: Verify files before creating installer
+        run: |
+          $buildDir = "dist\AFTERGLOW FM"
+          $exe = Join-Path $buildDir "AFTERGLOW FM.exe"
+          $pythonDll = Join-Path $buildDir "_internal\python311.dll"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "PyInstaller app executable is missing: $exe" }
+          if (-not (Test-Path -LiteralPath $pythonDll)) { throw "PyInstaller Python runtime DLL is missing: $pythonDll" }
+          Write-Host "Verified app launcher: $exe"
+          Write-Host "Verified Python runtime: $pythonDll"
+        shell: pwsh
+
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
         shell: pwsh
@@ -114,7 +126,7 @@ jobs:
           if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup." }
           & $iscc "installer\AFTERGLOW_FM.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
-          if (-not (Test-Path "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe")) {
+          if (-not (Test-Path "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe")) {
             throw "Setup.exe was not created."
           }
         shell: pwsh
@@ -122,8 +134,8 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AFTERGLOW-FM-Setup-1.0.4
-          path: installer-output/AFTERGLOW-FM-Setup-1.0.4.exe
+          name: AFTERGLOW-FM-Setup-1.0.5
+          path: installer-output/AFTERGLOW-FM-Setup-1.0.5.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -132,5 +144,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe" --clobber
         shell: pwsh
