@@ -1,20 +1,79 @@
-﻿.venv/
-.venv-*/
-venv/
+# Python runtime / caches
 __pycache__/
 *.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-afterglow_library.db
-afterglow_library.db-*
+# Virtual environments (including numbered variants such as .venv-1)
+.venv/
+.venv-*/
+venv/
+venv-*/
+ENV/
+env/
+
+# Local databases and backups: may contain personal file paths and preferences
+*.db
+*.db-*
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.bak
+
+# Personal music / audio files — do not commit private tracks
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.wma
+*.aiff
+*.aif
+*.alac
+
+# Personal media and generated artwork
 covers/
 custom_banners/
+user_images/
+user_media/
+music/
+audio/
+playlists/
+exports/
 
+# Secrets and local settings
 .env
 .env.*
-.idea/
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+*_secret*
+*_token*
+
+# Local app config / caches
+.cache/
+.cache-*/
+logs/
+*.log
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# Editor and OS files
 .vscode/
+.idea/
 .DS_Store
 Thumbs.db
-*.log
+desktop.ini
