@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.4 — Visible Windows startup diagnostics
+
+- Added a separate console-enabled PyInstaller build used only for CI smoke tests.
+- Kept the production player windowless (no console window).
+- GitHub Actions now captures PyInstaller bootloader output as well as the Python self-test report.
+- Installer output is `AFTERGLOW-FM-Setup-1.0.4.exe`.
+
+
 ## v1.0.3 — Packaged startup diagnostics
 
 - Added a persistent import self-test report in the Windows temporary directory.

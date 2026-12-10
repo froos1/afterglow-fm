@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.3). Leave blank to build only."
+        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.4). Leave blank to build only."
         required: false
-        default: "v1.0.3"
+        default: "v1.0.4"
         type: string
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
   build:
     name: Build AFTERGLOW FM Setup.exe
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Check out source
@@ -47,33 +47,49 @@ jobs:
         run: python -c "import unittest, numpy.testing, scipy.signal; print('NumPy/SciPy runtime imports OK')"
         shell: pwsh
 
-      - name: Build application with PyInstaller
+      - name: Build production GUI application with PyInstaller
         run: python -m PyInstaller --noconfirm --clean AFTERGLOW_FM.spec
         shell: pwsh
 
-      - name: Smoke-test frozen application imports
+      - name: Build console diagnostics application with PyInstaller
+        run: python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_FM_DIAGNOSTICS.spec
+        shell: pwsh
+
+      - name: Smoke-test frozen application and print bootloader errors
         run: |
-          $exe = "dist\AFTERGLOW FM\AFTERGLOW FM.exe"
+          $exe = "dist-diagnostics\AFTERGLOW FM Diagnostics\AFTERGLOW FM Diagnostics.exe"
           $testLog = Join-Path $env:TEMP "afterglow_fm_self_test.log"
-          if (-not (Test-Path -LiteralPath $exe)) { throw "Frozen app executable not found: $exe" }
+          $consoleLog = Join-Path $env:TEMP "afterglow_fm_self_test_console.log"
+
+          if (-not (Test-Path -LiteralPath $exe)) {
+            throw "Diagnostic executable not found: $exe"
+          }
+
           if (Test-Path -LiteralPath $testLog) { Remove-Item -LiteralPath $testLog -Force }
-          & $exe --self-test
+          if (Test-Path -LiteralPath $consoleLog) { Remove-Item -LiteralPath $consoleLog -Force }
+
+          Write-Host "Running console diagnostic executable: $exe" -ForegroundColor Cyan
+          & $exe --self-test 2>&1 | Tee-Object -FilePath $consoleLog
           $testExit = $LASTEXITCODE
+
           if ($testExit -ne 0) {
+            Write-Host "----- Console / PyInstaller bootloader output -----" -ForegroundColor Red
+            if (Test-Path -LiteralPath $consoleLog) { Get-Content -LiteralPath $consoleLog }
             Write-Host "----- Frozen application self-test report -----" -ForegroundColor Red
             if (Test-Path -LiteralPath $testLog) {
               Get-Content -LiteralPath $testLog
             } else {
-              Write-Host "No self-test report found at $testLog"
+              Write-Host "The Python self-test did not start or could not create its report."
             }
-            throw "Frozen app self-test failed with exit code $testExit"
+            throw "Frozen diagnostic self-test failed with exit code $testExit"
           }
+
           if (-not (Test-Path -LiteralPath $testLog)) {
-            throw "Self-test returned success but did not create its report."
+            throw "Diagnostic self-test returned success but no report was created."
           }
           Get-Content -LiteralPath $testLog
           if (-not (Select-String -Path $testLog -Pattern "^RESULT: SUCCESS$" -Quiet)) {
-            throw "Frozen app self-test report does not contain RESULT: SUCCESS."
+            throw "Frozen diagnostic report does not contain RESULT: SUCCESS."
           }
         shell: pwsh
 
@@ -98,7 +114,7 @@ jobs:
           if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup." }
           & $iscc "installer\AFTERGLOW_FM.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
-          if (-not (Test-Path "installer-output\AFTERGLOW-FM-Setup-1.0.3.exe")) {
+          if (-not (Test-Path "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe")) {
             throw "Setup.exe was not created."
           }
         shell: pwsh
@@ -106,8 +122,8 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AFTERGLOW-FM-Setup-1.0.3
-          path: installer-output/AFTERGLOW-FM-Setup-1.0.3.exe
+          name: AFTERGLOW-FM-Setup-1.0.4
+          path: installer-output/AFTERGLOW-FM-Setup-1.0.4.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -116,5 +132,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.3.exe" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe" --clobber
         shell: pwsh

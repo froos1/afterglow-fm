@@ -12,10 +12,25 @@ if ($LASTEXITCODE -ne 0) { throw "Installing build requirements failed." }
 python -m PyInstaller --noconfirm --clean AFTERGLOW_FM.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 
-$testExe = "dist\AFTERGLOW FM\AFTERGLOW FM.exe"
-if (-not (Test-Path -LiteralPath $testExe)) { throw "Frozen app executable not found: $testExe" }
-& $testExe --self-test
-if ($LASTEXITCODE -ne 0) { throw "Frozen app self-test failed with exit code $LASTEXITCODE" }
+python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_FM_DIAGNOSTICS.spec
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller diagnostic build failed." }
+
+$testExe = "dist-diagnostics\AFTERGLOW FM Diagnostics\AFTERGLOW FM Diagnostics.exe"
+$testLog = Join-Path $env:TEMP "afterglow_fm_self_test.log"
+$consoleLog = Join-Path $env:TEMP "afterglow_fm_self_test_console.log"
+if (-not (Test-Path -LiteralPath $testExe)) { throw "Diagnostic executable not found: $testExe" }
+if (Test-Path -LiteralPath $testLog) { Remove-Item -LiteralPath $testLog -Force }
+if (Test-Path -LiteralPath $consoleLog) { Remove-Item -LiteralPath $consoleLog -Force }
+& $testExe --self-test 2>&1 | Tee-Object -FilePath $consoleLog
+$testExit = $LASTEXITCODE
+if ($testExit -ne 0) {
+    if (Test-Path -LiteralPath $consoleLog) { Get-Content -LiteralPath $consoleLog }
+    if (Test-Path -LiteralPath $testLog) { Get-Content -LiteralPath $testLog }
+    throw "Frozen diagnostic self-test failed with exit code $testExit"
+}
+if (-not (Select-String -Path $testLog -Pattern "^RESULT: SUCCESS$" -Quiet)) {
+    throw "Frozen diagnostic self-test report did not succeed."
+}
 
 New-Item -ItemType Directory -Force -Path "installer-output" | Out-Null
 
@@ -40,7 +55,7 @@ Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
 & $iscc "installer\AFTERGLOW_FM.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.3.exe"
+$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.4.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }

@@ -1,5 +1,5 @@
 #define MyAppName "AFTERGLOW FM"
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "1.0.4"
 #define MyAppPublisher "AFTERGLOW"
 #define MyAppExeName "AFTERGLOW FM.exe"
 
@@ -16,7 +16,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\installer-output
-OutputBaseFilename=AFTERGLOW-FM-Setup-1.0.3
+OutputBaseFilename=AFTERGLOW-FM-Setup-1.0.4
 SetupIconFile=..\assets\afterglow.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
