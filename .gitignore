@@ -83,8 +83,6 @@ installer-output/
 Thumbs.db
 desktop.ini
 
-*.rar
-*.zip
-
+# Downloaded source archives must never be committed.
 *.rar
 *.zip

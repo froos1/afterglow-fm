@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.1.1). Leave blank to build only."
+        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.1.2). Leave blank to build only."
         required: false
-        default: "v1.1.1"
+        default: "v1.1.2"
         type: string
 
 permissions:
@@ -127,7 +127,7 @@ jobs:
           & $iscc "installer\AFTERGLOW.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-          $installer = "installer-output\AFTERGLOW-Setup-1.1.1.exe"
+          $installer = "installer-output\AFTERGLOW-Setup-1.1.2.exe"
           if (-not (Test-Path -LiteralPath $installer)) {
             throw "Setup.exe was not created: $installer"
           }
@@ -142,10 +142,10 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: AFTERGLOW-Setup-1.1.1
+          name: AFTERGLOW-Setup-1.1.2
           path: |
-            installer-output/AFTERGLOW-Setup-1.1.1.exe
-            installer-output/AFTERGLOW-Setup-1.1.1.exe.sha256
+            installer-output/AFTERGLOW-Setup-1.1.2.exe
+            installer-output/AFTERGLOW-Setup-1.1.2.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -154,5 +154,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-Setup-1.1.1.exe" "installer-output\AFTERGLOW-Setup-1.1.1.exe.sha256" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-Setup-1.1.2.exe" "installer-output\AFTERGLOW-Setup-1.1.2.exe.sha256" --clobber
         shell: pwsh

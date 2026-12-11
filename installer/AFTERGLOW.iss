@@ -1,5 +1,5 @@
 #define MyAppName "AFTERGLOW"
-#define MyAppVersion "1.1.1"
+#define MyAppVersion "1.1.2"
 #define MyAppPublisher "AFTERGLOW"
 #define MyAppExeName "AFTERGLOW.exe"
 
@@ -16,7 +16,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\installer-output
-OutputBaseFilename=AFTERGLOW-Setup-1.1.1
+OutputBaseFilename=AFTERGLOW-Setup-1.1.2
 SetupIconFile=..\assets\afterglow.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64

@@ -1,3 +1,7 @@
+## v1.1.2 — Remove sidebar background photo
+
+- Removed the decorative photo from the lower-left sidebar scene; its space and all other player UI remain unchanged.
+
 # Changelog
 
 ## v1.1.1 — Startup crash fix

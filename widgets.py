@@ -30,6 +30,8 @@ class SunsetScene(QWidget):
         )
         self.image_path = self.default_image_path
         self.background = QPixmap(self.image_path)
+        # Keep the banner image available in settings, but do not paint it in the sidebar footer.
+        self.display_background = False
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.animate)
@@ -102,7 +104,7 @@ class SunsetScene(QWidget):
         painter.setRenderHint(QPainter.Antialiasing)
         painter.fillRect(self.rect(), QColor("#100d17"))
 
-        if not self.background.isNull():
+        if self.display_background and not self.background.isNull():
             source_w = self.background.width()
             source_h = self.background.height()
             if source_w > 0 and source_h > 0:
