@@ -62,7 +62,7 @@ Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
 & $iscc "installer\AFTERGLOW.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-Setup-1.1.0.exe"
+$installer = "installer-output\AFTERGLOW-Setup-1.1.1.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }

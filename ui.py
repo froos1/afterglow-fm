@@ -401,7 +401,7 @@ class AfterglowWindow(QMainWindow):
         self.scene.setMinimumHeight(0)
         self.scene.setFixedHeight(95)
         side.addWidget(self.scene)
-        body.addWidget(side)
+        body.addWidget(sidebar)
 
         # Main area: library table plus a dedicated now-playing card.
         content = QWidget()

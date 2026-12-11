@@ -18,8 +18,8 @@ The Windows package is built as a PyInstaller one-folder application and wrapped
 
 The installer and SHA-256 sidecar are written to `installer-output/`:
 
-- `AFTERGLOW-Setup-1.1.0.exe`
-- `AFTERGLOW-Setup-1.1.0.exe.sha256`
+- `AFTERGLOW-Setup-1.1.1.exe`
+- `AFTERGLOW-Setup-1.1.1.exe.sha256`
 
 The script also builds a console diagnostics executable and runs its frozen-app import self-test before creating the installer.
 
@@ -27,9 +27,9 @@ The script also builds a console diagnostics executable and runs its frozen-app 
 
 The workflow is `.github/workflows/build-windows-installer.yml`.
 
-1. Push the source changes and create a GitHub Release tagged `v1.1.0`.
+1. Push the source changes and create a GitHub Release tagged `v1.1.1`.
 2. Open **Actions → Build Windows installer → Run workflow**.
-3. Select the `main` branch and set `release_tag` to `v1.1.0`.
+3. Select the `main` branch and set `release_tag` to `v1.1.1`.
 4. When the workflow completes, check that the installer and `.sha256` file are attached to the release.
 
 ## Updating from the previous branded build

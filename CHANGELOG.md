@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1 — Startup crash fix
+
+- Fixed the left navigation sidebar being passed to `QBoxLayout.addWidget()` as a layout instead of its owning widget, which caused the application to crash during startup.
+- Bumped the Windows installer and app version to `1.1.1`.
+
+
 ## v1.1.0 — AFTERGLOW visual redesign
 
 - Rebuilt the main window around the new reference: left navigation, searchable track table, dedicated Now Playing panel and full-width bottom transport bar.
