@@ -72,8 +72,8 @@ build-diagnostics/
 dist/
 dist-diagnostics/
 *.spec
-!AFTERGLOW_FM.spec
-!AFTERGLOW_FM_DIAGNOSTICS.spec
+!AFTERGLOW.spec
+!AFTERGLOW_DIAGNOSTICS.spec
 installer-output/
 
 # Editor and OS files
@@ -82,3 +82,5 @@ installer-output/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+*.rar

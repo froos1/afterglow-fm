@@ -1,6 +1,7 @@
 import sqlite3
 import json
 import sys
+import shutil
 from pathlib import Path
 
 DB_PATH = Path(__file__).with_name("afterglow_library.db")
@@ -17,11 +18,50 @@ def _runtime_database_path():
 
     app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
     if not app_data:
-        app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW FM")
+        app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW")
 
     data_dir = Path(app_data)
     data_dir.mkdir(parents=True, exist_ok=True)
-    return data_dir / "afterglow_library.db"
+
+    # The application name changed from "AFTERGLOW FM" to "AFTERGLOW".
+    # Import the old database and cached artwork once; never overwrite newer data.
+    legacy_dir = data_dir.parent / "AFTERGLOW FM"
+    target_db = data_dir / "afterglow_library.db"
+    legacy_db = legacy_dir / "afterglow_library.db"
+    if not target_db.exists() and legacy_db.is_file():
+        shutil.copy2(legacy_db, target_db)
+
+    for folder_name in ("covers", "custom_banners"):
+        source = legacy_dir / folder_name
+        target = data_dir / folder_name
+        if source.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            for item in source.iterdir():
+                destination = target / item.name
+                if item.is_file() and not destination.exists():
+                    shutil.copy2(item, destination)
+
+    # Repoint saved album-art paths to the copied files in the new data folder.
+    if target_db.is_file() and (data_dir / "covers").is_dir():
+        try:
+            with sqlite3.connect(target_db) as connection:
+                rows = connection.execute(
+                    "SELECT id, cover_path FROM tracks WHERE cover_path <> ''"
+                ).fetchall()
+                for track_id, cover_path in rows:
+                    old_cover = Path(cover_path)
+                    if old_cover.parent == legacy_dir / "covers":
+                        new_cover = data_dir / "covers" / old_cover.name
+                        if new_cover.is_file():
+                            connection.execute(
+                                "UPDATE tracks SET cover_path = ? WHERE id = ?",
+                                (str(new_cover), track_id),
+                            )
+        except sqlite3.Error:
+            # The normal schema initialization below will report real database issues.
+            pass
+
+    return target_db
 
 
 class LibraryDB:
@@ -43,7 +83,7 @@ class LibraryDB:
                 cover_path TEXT NOT NULL DEFAULT ''
             )
         """)
-        # Migrate the first AFTERGLOW FM version without deleting its library.
+        # Preserve the existing library from the previous branded application.
         existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(tracks)")}
         migrations = {
             "album": "ALTER TABLE tracks ADD COLUMN album TEXT NOT NULL DEFAULT 'Unknown Album'",

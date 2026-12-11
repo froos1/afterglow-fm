@@ -1,6 +1,6 @@
 # Screenshots
 
-Place genuine screenshots captured from the running AFTERGLOW FM application in this folder.
+Place genuine screenshots captured from the running AFTERGLOW application in this folder.
 
 Suggested filenames:
 - `main-window.png`

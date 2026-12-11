@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QSettings, QStandardPaths, QTimer
-from PySide6.QtGui import QPixmap, QAction
+from PySide6.QtGui import QPixmap, QAction, QIcon, QColor, QBrush
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QLineEdit, QListWidget, QListWidgetItem, QFrame, QSlider,
@@ -24,46 +24,80 @@ AUDIO_FILTER = "Audio files (*.mp3 *.wav *.flac *.m4a *.aac *.ogg);;All files (*
 
 STYLESHEET = """
 * { font-family: 'Segoe UI', 'Arial'; }
-QMainWindow, QWidget#root { background: #100d17; color: #d9cbd5; }
-QFrame#sidebar { background: #17121e; border-right: 1px solid #302337; }
-QFrame#topbar { background: #17121e; border: 1px solid #302337; border-radius: 14px; }
-QFrame#player { background: #18121f; border: 1px solid #39283f; border-radius: 18px; }
-QDialog#eqWindow { background: #18121f; color: #d9cbd5; border: 1px solid #443048; }
-QDialog#bannerWindow { background: #15101c; color: #d9cbd5; border: 1px solid #443048; }
-QLabel#settingsHint { color: #92758f; font-size: 10px; }
+QMainWindow, QWidget#root { background: #0a0811; color: #eee5ef; }
+QFrame#sidebar { background: #100d18; border-right: 1px solid #2d2035; }
+QFrame#topbar { background: #15111f; border: 1px solid #392744; border-radius: 14px; }
+QFrame#player { background: #100c18; border-top: 1px solid #603252; }
+QFrame#nowPlaying { background: #15111f; border: 1px solid #392744; border-radius: 17px; }
+QFrame#eqGroup { background: #120e19; border: 1px solid #302337; border-radius: 12px; }
+QDialog#eqWindow { background: #18121f; color: #eee5ef; border: 1px solid #443048; }
+QDialog#bannerWindow { background: #15101c; color: #eee5ef; border: 1px solid #443048; }
+QLabel#brandLogo { background: transparent; }
+QLabel#settingsHint { color:#9c829f; font-size:10px; }
+QLabel#eyebrow { color: #9c829f; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+QLabel#section { color: #f3edf5; font-size: 27px; font-weight: 800; }
+QLabel#muted { color: #9b8aa3; }
+QLabel#panelTitle { color: #f4edf5; font-size: 21px; font-weight: 800; }
+QLabel#panelArtist { color: #a998b0; font-size: 12px; }
+QLabel#trackInfo { color: #e8deeb; font-size: 13px; font-weight: 700; }
+QLabel#trackArtist { color: #a997b1; font-size: 11px; }
+QLabel#cover { background: #211629; border: 1px solid #503553; border-radius: 12px; }
 QCheckBox { color:#bda9bd; spacing:8px; }
 QCheckBox::indicator { width:15px; height:15px; border:1px solid #60435f; border-radius:4px; background:#17111f; }
-QCheckBox::indicator:checked { background:#a95573; border-color:#c27691; }
-QFrame#eqGroup { background: #120e19; border: 1px solid #302337; border-radius: 12px; }
-QComboBox { background:#100d17; color:#ffe7e4; border:1px solid #402d48; border-radius:8px; padding:7px 10px; min-width:140px; }
-QComboBox QAbstractItemView { background:#201827; color:#d9cbd5; selection-background-color:#36233d; }
-QLabel#brand { color: #b96580; font-size: 24px; font-weight: 900; letter-spacing: 3px; }
-QLabel#eyebrow { color: #92758f; font-size: 10px; letter-spacing: 2px; }
-QLabel#section { color: #dfc8d2; font-size: 22px; font-weight: 800; }
-QLabel#muted { color: #8f7896; }
+QCheckBox::indicator:checked { background:#e66bac; border-color:#f38bc2; }
+QComboBox { background:#100d17; color:#ffe7f1; border:1px solid #402d48; border-radius:8px; padding:7px 10px; min-width:140px; }
+QComboBox QAbstractItemView { background:#201827; color:#eee5ef; selection-background-color:#4a294c; }
 QPushButton {
-  background: #261d30; color: #d9c9d2; border: 1px solid #402d48;
-  border-radius: 10px; padding: 9px 12px; font-weight: 700;
+  background: #21192a; color: #e9ddeb; border: 1px solid #392744;
+  border-radius: 10px; padding: 8px 11px; font-weight: 650;
 }
-QPushButton:hover { background: #36233d; border-color: #b96580; }
-QPushButton:disabled { color: #76677c; background: #282231; }
-QPushButton#primary { background: #b96580; color: #241a2c; border: none; }
-QPushButton#primary:hover { background: #ca8092; }
-QPushButton#transport { border-radius: 21px; min-width: 40px; min-height: 40px; padding: 4px; font-size: 15px; }
-QPushButton#play { background: #b96580; color: #251b2c; border-radius: 26px; min-width: 52px; min-height: 52px; font-size: 19px; }
-QPushButton#mode { padding: 7px 9px; color: #9e819e; }
-QPushButton#mode[active="true"] { color: #bd718b; border-color: #bd718b; }
-QLineEdit { background: #100d17; color: #dfd1da; border: 1px solid #392b43; border-radius: 10px; padding: 11px 14px; }
-QListWidget { background: transparent; border: none; color: #a28ca9; outline: 0; }
-QListWidget::item { padding: 9px 9px; border-radius: 8px; }
-QListWidget::item:selected { background: #36233d; color: #b96e88; }
-QTableWidget { background: #15111e; alternate-background-color: #191321; border: 1px solid #302337; border-radius: 12px; gridline-color: #292033; color: #d3c4cf; selection-background-color: #36233d; }
-QHeaderView::section { background: #201827; color: #91748f; border: none; padding: 10px; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
-QSlider::groove:horizontal { height: 5px; background: #392b43; border-radius: 2px; }
-QSlider::sub-page:horizontal { background: #b96580; border-radius: 2px; }
-QSlider::handle:horizontal { background: #d9b8c5; width: 12px; margin: -4px 0; border-radius: 6px; }
-QMenu { background:#201827; color:#d9cbd5; border:1px solid #402d48; }
-QMenu::item:selected { background:#36233d; }
+QPushButton:hover { background: #35213b; border-color: #db6ab1; }
+QPushButton:disabled { color: #706474; background: #201b27; }
+QPushButton#primary { background: #e66bac; color: #251326; border: none; }
+QPushButton#primary:hover { background: #f18bc1; }
+QPushButton#navButton {
+  text-align: left; background: transparent; border: 1px solid transparent;
+  color: #d3c5d9; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+}
+QPushButton#navButton:hover { background: #23182c; border-color: #47304c; }
+QPushButton#navButton[active="true"] {
+  background: #39213f; color: #ffd5ed; border-color: #6a3a68;
+}
+QPushButton#transport { border: none; background: transparent; border-radius: 21px; min-width: 39px; min-height: 39px; padding: 3px; font-size: 17px; }
+QPushButton#transport:hover { background: #2b1d34; color: #f28ac1; }
+QPushButton#play { background: #e66bac; color: #251326; border: 2px solid #f58bc1; border-radius: 28px; min-width: 54px; min-height: 54px; font-size: 19px; padding: 0; }
+QPushButton#play:hover { background: #f18bc1; }
+QPushButton#panelPlay { background: #291b34; color: #f7a1d0; border: 2px solid #e66bac; border-radius: 25px; min-width: 48px; min-height: 48px; font-size: 17px; padding: 0; }
+QPushButton#panelPlay:hover { background: #472447; }
+QPushButton#mode { padding: 7px 9px; color: #9e819e; border-color: transparent; background: transparent; }
+QPushButton#mode[active="true"] { color: #f28ac1; border-color: #9b4e83; background: #28182e; }
+QPushButton#heart { background: transparent; border: none; color: #b7a5c1; font-size: 19px; padding: 3px; }
+QPushButton#heart:hover { color: #f28ac1; }
+QPushButton#heart[active="true"] { color: #f078b7; }
+QLineEdit { background: #100d17; color: #eee5ef; border: 1px solid #392b43; border-radius: 11px; padding: 11px 14px; }
+QListWidget { background: transparent; border: none; color: #b7a4be; outline: 0; }
+QListWidget::item { padding: 8px 9px; border-radius: 8px; }
+QListWidget::item:selected { background: #39213f; color: #ffc9e6; }
+QTableWidget {
+  background: #100d18; alternate-background-color: #15111e; border: none;
+  gridline-color: transparent; color: #e1d7e5; selection-background-color: #39213f;
+  selection-color: #fff3fa; outline: 0;
+}
+QTableWidget::item { border-bottom: 1px solid #251c2d; padding: 8px 6px; }
+QTableWidget::item:selected { background: #3a2342; }
+QHeaderView::section {
+  background: #100d18; color: #9a84a1; border: none; border-bottom: 1px solid #302337;
+  padding: 10px 8px; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+}
+QSlider::groove:horizontal { height: 5px; background: #42334d; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: #e66bac; border-radius: 3px; }
+QSlider::handle:horizontal { background: #ffb1d7; border: 1px solid #ef88bc; width: 13px; height: 13px; margin: -5px 0; border-radius: 7px; }
+QMenu { background:#201827; color:#e9ddeb; border:1px solid #402d48; }
+QMenu::item:selected { background:#39213f; }
+QScrollBar:vertical { background: #100d18; width: 8px; margin: 0; border-radius: 4px; }
+QScrollBar::handle:vertical { background: #51405b; min-height: 24px; border-radius: 4px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QStatusBar { background: #100d18; color: #a58ca8; border-top: 1px solid #251c2d; }
 """
 
 
@@ -83,7 +117,7 @@ class BannerAppearanceWindow(QDialog):
         super().__init__(owner, Qt.Window)
         self.owner = owner
         self.setObjectName("bannerWindow")
-        self.setWindowTitle("AFTERGLOW FM · BACKGROUND STUDIO")
+        self.setWindowTitle("AFTERGLOW · СТУДИЯ ОФОРМЛЕНИЯ")
         self.setModal(False)
         self.setFixedSize(470, 475)
         self.setStyleSheet(STYLESHEET)
@@ -92,7 +126,7 @@ class BannerAppearanceWindow(QDialog):
         outer.setContentsMargins(16, 13, 16, 13)
         outer.setSpacing(10)
 
-        title = QLabel("BACKGROUND STUDIO")
+        title = QLabel("СТУДИЯ ОФОРМЛЕНИЯ")
         title.setStyleSheet("color:#c27691; font-size:14px; font-weight:900; letter-spacing:2px;")
         outer.addWidget(title)
         hint = QLabel("ЗАГРУЗИ СВОЮ КАРТИНКУ И ВЫБЕРИ ДВИЖЕНИЕ")
@@ -218,7 +252,7 @@ class BannerAppearanceWindow(QDialog):
 
     def closeEvent(self, event):
         if hasattr(self.owner, "banner_settings_btn"):
-            self.owner.banner_settings_btn.setText("🖼  BACKGROUND")
+            self.owner.banner_settings_btn.setText("⚙   НАСТРОЙКИ")
         event.accept()
 
 
@@ -227,14 +261,14 @@ class EqualizerWindow(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent, Qt.Window)
         self.setObjectName("eqWindow")
-        self.setWindowTitle("AFTERGLOW FM  ·  ANALOG EQ + FX")
+        self.setWindowTitle("AFTERGLOW · ANALOG EQ + FX")
         self.setModal(False)
         self.setFixedSize(750, 275)
 
     def closeEvent(self, event):
         owner = self.parent()
         if owner is not None and hasattr(owner, "eq_toggle_btn"):
-            owner.eq_toggle_btn.setText("🎛  OPEN EQUALIZER")
+            owner.eq_toggle_btn.setText("≋   ЭКВАЛАЙЗЕР")
         event.accept()
 
 
@@ -243,9 +277,9 @@ class EqualizerWindow(QDialog):
 class AfterglowWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f"AFTERGLOW FM — Local Music Player · v{APP_VERSION}")
-        self.resize(1320, 840)
-        self.setMinimumSize(1000, 680)
+        self.setWindowTitle(f"AFTERGLOW — Музыкальный плеер · v{APP_VERSION}")
+        self.resize(1420, 900)
+        self.setMinimumSize(1080, 720)
         self.db = LibraryDB()
         self.all_tracks_cache = []
         self.visible_tracks = []
@@ -270,209 +304,229 @@ class AfterglowWindow(QMainWindow):
         self.player.audioChunk.connect(self.visualizer.push_pcm_samples)
 
         self.refresh_everything()
-        self.statusBar().showMessage(
-            "LIVE SPECTRUM READY  ·  PLAY A TRACK", 5000
-        )
+        self.statusBar().showMessage("AFTERGLOW ГОТОВ · ВЫБЕРИ СВОЙ ТРЕК", 5000)
 
     def build_ui(self):
         self.setStyleSheet(STYLESHEET)
+        icon_path = Path(__file__).resolve().parent / "assets" / "afterglow.ico"
+        if icon_path.is_file():
+            self.setWindowIcon(QIcon(str(icon_path)))
+
         root = QWidget()
         root.setObjectName("root")
         self.setCentralWidget(root)
-        outer = QHBoxLayout(root)
+        outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+        outer.addLayout(body, 1)
+
+        # Left navigation / brand rail.
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(238)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(19, 25, 17, 18)
-        side.setSpacing(10)
+        side.setContentsMargins(14, 17, 14, 13)
+        side.setSpacing(4)
 
-        brand = QLabel("AFTERGLOW")
-        brand.setObjectName("brand")
-        side.addWidget(brand)
-        fm = QLabel("FM  ·  LOS ANGELES, 1986")
-        fm.setObjectName("eyebrow")
-        side.addWidget(fm)
-        side.addSpacing(25)
+        brand_logo = QLabel()
+        brand_logo.setObjectName("brandLogo")
+        brand_logo.setAlignment(Qt.AlignCenter)
+        logo_path = Path(__file__).resolve().parent / "assets" / "afterglow_logo.png"
+        if logo_path.is_file():
+            brand_logo.setPixmap(
+                QPixmap(str(logo_path)).scaled(
+                    210, 135, Qt.KeepAspectRatio, Qt.SmoothTransformation
+                )
+            )
+        else:
+            brand_logo.setText("AFTERGLOW")
+        brand_logo.setFixedHeight(125)
+        side.addWidget(brand_logo)
+        side.addSpacing(3)
 
-        nav_label = QLabel("YOUR SPACE")
+        nav_label = QLabel("ТВОЯ МУЗЫКА")
         nav_label.setObjectName("eyebrow")
         side.addWidget(nav_label)
-        self.nav_library = QPushButton("♫   MY LIBRARY")
-        self.nav_library.setStyleSheet("text-align:left;")
-        self.nav_library.clicked.connect(self.show_library)
-        side.addWidget(self.nav_library)
-        self.nav_favorites = QPushButton("♡   FAVORITES")
-        self.nav_favorites.setStyleSheet("text-align:left;")
-        self.nav_favorites.clicked.connect(self.show_favorites)
-        side.addWidget(self.nav_favorites)
 
-        self.update_button = QPushButton("↻   SOFTWARE UPDATES")
-        self.update_button.setStyleSheet("text-align:left;")
-        self.update_button.setToolTip("Check for a newer AFTERGLOW FM release")
-        self.update_button.clicked.connect(self.open_update_center)
-        side.addWidget(self.update_button)
+        def make_nav_button(text, callback):
+            button = QPushButton(text)
+            button.setObjectName("navButton")
+            button.setCursor(Qt.PointingHandCursor)
+            button.clicked.connect(callback)
+            side.addWidget(button)
+            return button
+
+        self.nav_library = make_nav_button("♫   Моя музыка", self.show_library)
+        self.nav_playlists = make_nav_button("☷   Плейлисты", self.show_playlists)
+        self.nav_favorites = make_nav_button("♡   Избранное", self.show_favorites)
+        self.nav_artists = make_nav_button("♬   Исполнители", self.show_artists)
+        self.nav_albums = make_nav_button("◉   Альбомы", self.show_albums)
+
+        divider = QFrame()
+        divider.setFrameShape(QFrame.HLine)
+        divider.setStyleSheet("color:#302337; background:#302337; max-height:1px;")
+        side.addWidget(divider)
+        side.addSpacing(2)
+
+        self.eq_toggle_btn = make_nav_button("≋   Эквалайзер", self.toggle_eq_panel)
+        self.banner_settings_btn = make_nav_button("⚙   Настройки", self.open_banner_settings)
+        self.update_button = make_nav_button("↻   Обновления", self.open_update_center)
+        self.update_button.setToolTip("Проверить наличие новой версии AFTERGLOW")
 
         playlist_head = QHBoxLayout()
-        playlist_label = QLabel("YOUR MIXTAPES")
+        playlist_label = QLabel("МОИ ПЛЕЙЛИСТЫ")
         playlist_label.setObjectName("eyebrow")
         playlist_head.addWidget(playlist_label)
         playlist_head.addStretch()
         add_playlist = QPushButton("+")
-        add_playlist.setFixedSize(28, 28)
-        add_playlist.setToolTip("Create a playlist")
+        add_playlist.setFixedSize(27, 27)
+        add_playlist.setToolTip("Создать плейлист")
         add_playlist.clicked.connect(self.create_playlist)
         playlist_head.addWidget(add_playlist)
         side.addLayout(playlist_head)
+
         self.playlist_list = QListWidget()
-        self.playlist_list.setMaximumHeight(210)
+        self.playlist_list.setMaximumHeight(90)
         self.playlist_list.itemClicked.connect(self.on_playlist_clicked)
         side.addWidget(self.playlist_list)
-        side.addStretch()
 
-        night = QLabel("✦  AFTER HOURS RADIO")
-        night.setObjectName("eyebrow")
-        side.addWidget(night)
-        quote = QLabel("“Somewhere between\nthe sunset and the\ncity lights.”")
-        quote.setStyleSheet("color:#e0b5b4; font-size:13px;")
-        side.addWidget(quote)
-        outer.addWidget(sidebar)
+        side.addStretch(1)
 
-        main = QVBoxLayout()
-        main.setContentsMargins(26, 22, 26, 18)
+        # Keep the animated city artwork as a compact footer in the sidebar.
+        self.scene = SunsetScene()
+        self.scene.setMinimumHeight(0)
+        self.scene.setFixedHeight(95)
+        side.addWidget(self.scene)
+        body.addWidget(side)
+
+        # Main area: library table plus a dedicated now-playing card.
+        content = QWidget()
+        content_row = QHBoxLayout(content)
+        content_row.setContentsMargins(20, 17, 18, 14)
+        content_row.setSpacing(16)
+        body.addWidget(content, 1)
+
+        center = QWidget()
+        main = QVBoxLayout(center)
+        main.setContentsMargins(0, 0, 0, 0)
         main.setSpacing(14)
-        outer.addLayout(main, 1)
+        content_row.addWidget(center, 1)
 
         top = QFrame()
         top.setObjectName("topbar")
         top_layout = QHBoxLayout(top)
-        top_layout.setContentsMargins(14, 9, 14, 9)
+        top_layout.setContentsMargins(13, 8, 13, 8)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("⌕   Search tracks, artists, albums...")
+        self.search.setPlaceholderText("⌕   Поиск по музыке...")
         self.search.textChanged.connect(self.apply_filter)
         top_layout.addWidget(self.search, 1)
-        self.clock = QLabel()
+        self.clock = QLabel("AFTER HOURS")
         self.clock.setObjectName("eyebrow")
         top_layout.addWidget(self.clock)
         main.addWidget(top)
 
         page_head = QHBoxLayout()
         page_titles = QVBoxLayout()
-        self.page_title = QLabel("YOUR SOUNDTRACK")
+        self.page_title = QLabel("Моя музыка")
         self.page_title.setObjectName("section")
-        self.page_subtitle = QLabel("A PERSONAL RADIO FOR AFTER DARK")
+        self.page_subtitle = QLabel("ТВОЯ КОЛЛЕКЦИЯ ДЛЯ ПОЗДНИХ ЧАСОВ")
         self.page_subtitle.setObjectName("eyebrow")
         page_titles.addWidget(self.page_title)
         page_titles.addWidget(self.page_subtitle)
         page_head.addLayout(page_titles)
         page_head.addStretch()
-        self.eq_toggle_btn = QPushButton("🎛  OPEN EQUALIZER")
-        self.eq_toggle_btn.clicked.connect(self.toggle_eq_panel)
-        page_head.addWidget(self.eq_toggle_btn, alignment=Qt.AlignBottom)
-        self.banner_settings_btn = QPushButton("🖼  BACKGROUND")
-        self.banner_settings_btn.clicked.connect(self.open_banner_settings)
-        page_head.addWidget(self.banner_settings_btn, alignment=Qt.AlignBottom)
-        self.import_btn = QPushButton("＋  IMPORT TRACKS")
+        self.import_btn = QPushButton("＋  ИМПОРТИРОВАТЬ")
         self.import_btn.setObjectName("primary")
         self.import_btn.clicked.connect(self.import_tracks)
-        page_head.addWidget(self.import_btn, alignment=Qt.AlignBottom)
+        page_head.addWidget(self.import_btn, alignment=Qt.AlignVCenter)
         main.addLayout(page_head)
 
-        self.scene = SunsetScene()
-        self.scene.setFixedHeight(250)
-        main.addWidget(self.scene)
-
-        self.banner_settings = QSettings("AFTERGLOW", "AFTERGLOW FM")
-        self.apply_saved_banner_settings()
-        self.banner_window = self.build_banner_window()
-
-        # The EQ/FX controls live in their own compact floating window.
-        self.eq_window = self.build_eq_window()
-
         tools_row = QHBoxLayout()
-        self.library_caption = QLabel("THE LIBRARY")
-        self.library_caption.setStyleSheet("font-size:15px; font-weight:800; color:#dfc8d2;")
+        self.library_caption = QLabel("МОЯ КОЛЛЕКЦИЯ")
+        self.library_caption.setStyleSheet(
+            "font-size:13px; font-weight:800; color:#e5d7e8; letter-spacing:1px;"
+        )
         tools_row.addWidget(self.library_caption)
-        self.track_count = QLabel("0 TRACKS")
+        self.track_count = QLabel("0 ТРЕКОВ")
         self.track_count.setObjectName("eyebrow")
         tools_row.addWidget(self.track_count)
         tools_row.addStretch()
-        self.add_to_playlist_btn = QPushButton("＋  ADD TO MIXTAPE")
+        self.add_to_playlist_btn = QPushButton("＋  В ПЛЕЙЛИСТ")
         self.add_to_playlist_btn.clicked.connect(self.add_selected_to_playlist)
         tools_row.addWidget(self.add_to_playlist_btn)
-        self.remove_btn = QPushButton("REMOVE")
+        self.remove_btn = QPushButton("УДАЛИТЬ")
         self.remove_btn.clicked.connect(self.remove_selected)
         tools_row.addWidget(self.remove_btn)
         main.addLayout(tools_row)
 
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["TRACK", "ARTIST", "ALBUM", "TIME"])
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(
+            ["#", "НАЗВАНИЕ", "ИСПОЛНИТЕЛЬ", "АЛЬБОМ", "ВРЕМЯ", "♡"]
+        )
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Fixed)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.Stretch)
+        header.setSectionResizeMode(3, QHeaderView.Stretch)
+        header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(5, QHeaderView.Fixed)
+        self.table.setColumnWidth(0, 36)
+        self.table.setColumnWidth(5, 38)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setSelectionMode(QTableWidget.SingleSelection)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
+        self.table.setShowGrid(False)
+        self.table.setFocusPolicy(Qt.NoFocus)
         self.table.cellDoubleClicked.connect(self.play_table_row)
+        self.table.cellClicked.connect(self.on_table_cell_clicked)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.table_context_menu)
         main.addWidget(self.table, 1)
 
-        playerbar = QFrame()
-        playerbar.setObjectName("player")
-        p = QHBoxLayout(playerbar)
-        p.setContentsMargins(14, 11, 14, 11)
-        p.setSpacing(12)
+        # Now-playing panel at the right, matching the visual reference.
+        player_panel = QFrame()
+        player_panel.setObjectName("nowPlaying")
+        player_panel.setFixedWidth(326)
+        panel = QVBoxLayout(player_panel)
+        panel.setContentsMargins(17, 16, 17, 15)
+        panel.setSpacing(10)
 
-        self.art = QLabel("♫")
-        self.art.setAlignment(Qt.AlignCenter)
-        self.art.setFixedSize(58, 58)
-        self.art.setStyleSheet(
-            "background:qlineargradient(x1:0,y1:1,x2:1,y2:0,"
-            "stop:0 #542b50,stop:1 #e78a79); border-radius:10px;"
-            "color:#fff0df; font-size:27px;"
-        )
-        self.art.setToolTip("Current track artwork")
-        p.addWidget(self.art)
+        panel_heading = QLabel("СЕЙЧАС ИГРАЕТ")
+        panel_heading.setObjectName("eyebrow")
+        panel.addWidget(panel_heading)
 
-        info = QVBoxLayout()
-        self.now_title = QLabel("Nothing playing")
-        self.now_title.setStyleSheet("font-weight:800; color:#dfd1da;")
-        self.now_artist = QLabel("Import your first tracks to begin")
-        self.now_artist.setObjectName("muted")
-        self.now_album = QLabel("AFTERGLOW FM")
-        self.now_album.setObjectName("eyebrow")
-        info.addWidget(self.now_title)
-        info.addWidget(self.now_artist)
-        info.addWidget(self.now_album)
-        info.setSpacing(3)
-        p.addLayout(info, 2)
+        self.panel_cover = QLabel()
+        self.panel_cover.setObjectName("cover")
+        self.panel_cover.setAlignment(Qt.AlignCenter)
+        self.panel_cover.setFixedSize(290, 252)
+        self.panel_cover.setScaledContents(False)
+        panel.addWidget(self.panel_cover, alignment=Qt.AlignHCenter)
 
-        self.visualizer = VhsVisualizer()
-        self.visualizer.setFixedSize(142, 52)
-        self.visualizer.setToolTip("Live spectrum · reacts to the track's frequencies")
-        p.addWidget(self.visualizer)
+        panel_meta = QHBoxLayout()
+        panel_text = QVBoxLayout()
+        self.panel_title = QLabel("Ничего не играет")
+        self.panel_title.setObjectName("panelTitle")
+        self.panel_title.setWordWrap(True)
+        self.panel_artist = QLabel("Выбери трек из своей библиотеки")
+        self.panel_artist.setObjectName("panelArtist")
+        self.panel_artist.setWordWrap(True)
+        panel_text.addWidget(self.panel_title)
+        panel_text.addWidget(self.panel_artist)
+        panel_meta.addLayout(panel_text, 1)
 
-        self.prev_btn = QPushButton("|◀")
-        self.prev_btn.setObjectName("transport")
-        self.prev_btn.clicked.connect(self.previous_track)
-        p.addWidget(self.prev_btn)
-        self.play_btn = QPushButton("▶")
-        self.play_btn.setObjectName("play")
-        self.play_btn.clicked.connect(self.toggle_play)
-        p.addWidget(self.play_btn)
-        self.next_btn = QPushButton("▶|")
-        self.next_btn.setObjectName("transport")
-        self.next_btn.clicked.connect(self.next_track)
-        p.addWidget(self.next_btn)
+        self.panel_favorite_btn = QPushButton("♡")
+        self.panel_favorite_btn.setObjectName("heart")
+        self.panel_favorite_btn.setToolTip("Добавить в избранное")
+        self.panel_favorite_btn.clicked.connect(self.toggle_current_favorite)
+        panel_meta.addWidget(self.panel_favorite_btn, alignment=Qt.AlignTop)
+        panel.addLayout(panel_meta)
 
-        timeline = QVBoxLayout()
         times = QHBoxLayout()
         self.elapsed = QLabel("0:00")
         self.elapsed.setObjectName("eyebrow")
@@ -481,39 +535,119 @@ class AfterglowWindow(QMainWindow):
         times.addWidget(self.elapsed)
         times.addStretch()
         times.addWidget(self.total)
-        timeline.addLayout(times)
+        panel.addLayout(times)
+
         self.seek = QSlider(Qt.Horizontal)
         self.seek.setRange(0, 0)
         self.seek.sliderPressed.connect(self.start_seek)
         self.seek.sliderReleased.connect(self.finish_seek)
-        timeline.addWidget(self.seek)
-        p.addLayout(timeline, 2)
+        panel.addWidget(self.seek)
+
+        panel_controls = QHBoxLayout()
+        panel_controls.addStretch()
+        self.panel_prev_btn = QPushButton("◀|")
+        self.panel_prev_btn.setObjectName("transport")
+        self.panel_prev_btn.clicked.connect(self.previous_track)
+        panel_controls.addWidget(self.panel_prev_btn)
+        self.panel_play_btn = QPushButton("▶")
+        self.panel_play_btn.setObjectName("panelPlay")
+        self.panel_play_btn.clicked.connect(self.toggle_play)
+        panel_controls.addWidget(self.panel_play_btn)
+        self.panel_next_btn = QPushButton("|▶")
+        self.panel_next_btn.setObjectName("transport")
+        self.panel_next_btn.clicked.connect(self.next_track)
+        panel_controls.addWidget(self.panel_next_btn)
+        panel_controls.addStretch()
+        panel.addLayout(panel_controls)
+        panel.addStretch(1)
+        content_row.addWidget(player_panel)
+
+        self.banner_settings = QSettings("AFTERGLOW", "AFTERGLOW")
+        self.apply_saved_banner_settings()
+        self.banner_window = self.build_banner_window()
+        self.eq_window = self.build_eq_window()
+
+        # Persistent bottom transport bar across the full app width.
+        playerbar = QFrame()
+        playerbar.setObjectName("player")
+        playerbar.setFixedHeight(86)
+        p = QHBoxLayout(playerbar)
+        p.setContentsMargins(18, 10, 20, 10)
+        p.setSpacing(11)
+
+        self.art = QLabel()
+        self.art.setAlignment(Qt.AlignCenter)
+        self.art.setFixedSize(58, 58)
+        self.art.setObjectName("cover")
+        p.addWidget(self.art)
+
+        info = QVBoxLayout()
+        self.now_title = QLabel("Ничего не воспроизводится")
+        self.now_title.setObjectName("trackInfo")
+        self.now_artist = QLabel("Выбери трек из библиотеки")
+        self.now_artist.setObjectName("trackArtist")
+        self.now_album = QLabel("AFTERGLOW")
+        self.now_album.setObjectName("eyebrow")
+        info.addWidget(self.now_title)
+        info.addWidget(self.now_artist)
+        info.addWidget(self.now_album)
+        info.setSpacing(1)
+        p.addLayout(info, 2)
 
         self.favorite_btn = QPushButton("♡")
-        self.favorite_btn.setToolTip("Add to favorites")
+        self.favorite_btn.setObjectName("heart")
+        self.favorite_btn.setToolTip("Добавить в избранное")
         self.favorite_btn.clicked.connect(self.toggle_current_favorite)
         p.addWidget(self.favorite_btn)
+
+        p.addStretch(1)
+        self.visualizer = VhsVisualizer()
+        self.visualizer.setFixedSize(116, 42)
+        self.visualizer.setToolTip("Живой спектр — реагирует на музыку")
+        p.addWidget(self.visualizer)
+
         self.shuffle_btn = QPushButton("⤨")
         self.shuffle_btn.setObjectName("mode")
         self.shuffle_btn.clicked.connect(self.toggle_shuffle)
+        self.shuffle_btn.setToolTip("Случайный порядок")
         p.addWidget(self.shuffle_btn)
+
+        self.prev_btn = QPushButton("◀|")
+        self.prev_btn.setObjectName("transport")
+        self.prev_btn.clicked.connect(self.previous_track)
+        p.addWidget(self.prev_btn)
+
+        self.play_btn = QPushButton("▶")
+        self.play_btn.setObjectName("play")
+        self.play_btn.clicked.connect(self.toggle_play)
+        p.addWidget(self.play_btn)
+
+        self.next_btn = QPushButton("|▶")
+        self.next_btn.setObjectName("transport")
+        self.next_btn.clicked.connect(self.next_track)
+        p.addWidget(self.next_btn)
+
         self.repeat_btn = QPushButton("↻")
         self.repeat_btn.setObjectName("mode")
         self.repeat_btn.clicked.connect(self.toggle_repeat)
-        self.repeat_btn.setToolTip("Repeat off")
+        self.repeat_btn.setToolTip("Повтор выключен")
         p.addWidget(self.repeat_btn)
-        volume_label = QLabel("VOL")
-        volume_label.setObjectName("eyebrow")
+
+        volume_label = QLabel("◖")
+        volume_label.setStyleSheet("color:#cdb4d3; font-size:18px;")
         p.addWidget(volume_label)
         self.volume = QSlider(Qt.Horizontal)
-        self.volume.setFixedWidth(70)
+        self.volume.setFixedWidth(105)
         self.volume.setRange(0, 100)
         self.volume.setValue(72)
-        self.volume.valueChanged.connect(lambda value: self.player.set_volume(value / 100))
+        self.volume.valueChanged.connect(
+            lambda value: self.player.set_volume(value / 100)
+        )
         p.addWidget(self.volume)
-        main.addWidget(playerbar)
 
-
+        outer.addWidget(playerbar)
+        self.set_nav_state()
+        self.set_cover("")
 
     def open_update_center(self):
         dialog = UpdateDialog(self, APP_VERSION)
@@ -530,7 +664,7 @@ class AfterglowWindow(QMainWindow):
         self.banner_window.show()
         self.banner_window.raise_()
         self.banner_window.activateWindow()
-        self.banner_settings_btn.setText("✕  BACKGROUND")
+        self.banner_settings_btn.setText("✕   НАСТРОЙКИ")
 
     def apply_saved_banner_settings(self):
         default_path = self.scene.default_image_path
@@ -548,7 +682,7 @@ class AfterglowWindow(QMainWindow):
     def choose_banner_image(self):
         image_path, _ = QFileDialog.getOpenFileName(
             self,
-            "Выбрать изображение для AFTERGLOW FM",
+            "Выбрать изображение для AFTERGLOW",
             "",
             "Images (*.png *.jpg *.jpeg *.webp *.bmp);;All files (*)",
         )
@@ -626,7 +760,7 @@ class AfterglowWindow(QMainWindow):
         friction.setObjectName("eyebrow")
         title_row.addWidget(friction)
         title_row.addStretch()
-        title_row.addWidget(QLabel("AFTERGLOW FM"))
+        title_row.addWidget(QLabel("AFTERGLOW"))
         outer.addLayout(title_row)
 
         preset_row = QHBoxLayout()
@@ -729,7 +863,7 @@ class AfterglowWindow(QMainWindow):
     def toggle_eq_panel(self):
         if self.eq_window.isVisible():
             self.eq_window.hide()
-            self.eq_toggle_btn.setText("🎛  OPEN EQUALIZER")
+            self.eq_toggle_btn.setText("≋   ЭКВАЛАЙЗЕР")
             return
 
         # Center the compact floating window over the main app when first opened.
@@ -738,7 +872,7 @@ class AfterglowWindow(QMainWindow):
         self.eq_window.show()
         self.eq_window.raise_()
         self.eq_window.activateWindow()
-        self.eq_toggle_btn.setText("✕  CLOSE EQUALIZER")
+        self.eq_toggle_btn.setText("✕   ЗАКРЫТЬ EQ")
 
 
     def _current_eq_settings(self):
@@ -893,73 +1027,150 @@ class AfterglowWindow(QMainWindow):
 
     def refresh_view(self):
         kind, identifier = self.current_view
+        all_tracks = self.db.all_tracks()
+
         if kind == "favorites":
             tracks = self.db.favorites()
-            self.page_title.setText("YOUR FAVORITES")
-            self.page_subtitle.setText("THE TRACKS THAT STAY WITH YOU")
-            self.library_caption.setText("FAVORITES")
+            self.page_title.setText("Избранное")
+            self.page_subtitle.setText("ТВОИ ЛЮБИМЫЕ ТРЕКИ")
+            self.library_caption.setText("ИЗБРАННОЕ")
         elif kind == "playlist":
             tracks = self.db.playlist_tracks(identifier)
             playlist = next((p for p in self.db.playlists() if p["id"] == identifier), None)
-            name = playlist["name"] if playlist else "MIXTAPE"
-            self.page_title.setText(name.upper())
-            self.page_subtitle.setText("YOUR PERSONAL MIXTAPE")
-            self.library_caption.setText("TRACKLIST")
+            name = playlist["name"] if playlist else "ПЛЕЙЛИСТ"
+            self.page_title.setText(name)
+            self.page_subtitle.setText("ТВОЯ ПЕРСОНАЛЬНАЯ ПОДБОРКА")
+            self.library_caption.setText("ТРЕК-ЛИСТ")
+        elif kind == "artists":
+            tracks = sorted(all_tracks, key=lambda track: (track[3].casefold(), track[2].casefold()))
+            self.page_title.setText("Исполнители")
+            self.page_subtitle.setText("МУЗЫКА, СГРУППИРОВАННАЯ ПО ИСПОЛНИТЕЛЯМ")
+            self.library_caption.setText(f"ИСПОЛНИТЕЛИ · {len({t[3] for t in all_tracks})}")
+        elif kind == "albums":
+            tracks = sorted(all_tracks, key=lambda track: (track[4].casefold(), track[3].casefold()))
+            self.page_title.setText("Альбомы")
+            self.page_subtitle.setText("МУЗЫКА, СГРУППИРОВАННАЯ ПО АЛЬБОМАМ")
+            self.library_caption.setText(f"АЛЬБОМЫ · {len({t[4] for t in all_tracks})}")
         else:
-            tracks = self.db.all_tracks()
-            self.page_title.setText("YOUR SOUNDTRACK")
-            self.page_subtitle.setText("A PERSONAL RADIO FOR AFTER DARK")
-            self.library_caption.setText("THE LIBRARY")
+            tracks = all_tracks
+            self.page_title.setText("Моя музыка")
+            self.page_subtitle.setText("ТВОЯ КОЛЛЕКЦИЯ ДЛЯ ПОЗДНИХ ЧАСОВ")
+            self.library_caption.setText("МОЯ КОЛЛЕКЦИЯ")
 
         self.visible_tracks = tracks
         self.apply_filter(self.search.text())
         self.refresh_favorite_button()
+        self.set_nav_state()
 
     def apply_filter(self, query):
         q = query.casefold().strip()
         filtered = [
-            t for t in self.visible_tracks
-            if q in t[2].casefold() or q in t[3].casefold() or q in t[4].casefold()
+            track for track in self.visible_tracks
+            if q in str(track[2]).casefold()
+            or q in str(track[3]).casefold()
+            or q in str(track[4]).casefold()
         ]
         self.table.setRowCount(len(filtered))
         for row, track in enumerate(filtered):
             track_id, path, title, artist, album, duration, cover = track
-            title_item = QTableWidgetItem("♫   " + title)
+
+            number_item = QTableWidgetItem(str(row + 1))
+            number_item.setTextAlignment(Qt.AlignCenter)
+            number_item.setForeground(QBrush(QColor("#9a86a1")))
+            self.table.setItem(row, 0, number_item)
+
+            title_item = QTableWidgetItem(title)
             title_item.setData(Qt.UserRole, track_id)
             title_item.setToolTip(path)
-            self.table.setItem(row, 0, title_item)
-            self.table.setItem(row, 1, QTableWidgetItem(artist))
-            self.table.setItem(row, 2, QTableWidgetItem(album))
-            self.table.setItem(row, 3, QTableWidgetItem(self.format_time(duration) if duration else "—"))
-            self.table.setRowHeight(row, 39)
-        self.track_count.setText(f"{len(filtered)} / {len(self.visible_tracks)} TRACKS")
+            self.table.setItem(row, 1, title_item)
+            self.table.setItem(row, 2, QTableWidgetItem(artist))
+            self.table.setItem(row, 3, QTableWidgetItem(album))
+
+            duration_item = QTableWidgetItem(
+                self.format_time(duration) if duration else "—"
+            )
+            duration_item.setTextAlignment(Qt.AlignCenter)
+            self.table.setItem(row, 4, duration_item)
+
+            liked = self.db.is_favorite(track_id)
+            favorite_item = QTableWidgetItem("♥" if liked else "♡")
+            favorite_item.setTextAlignment(Qt.AlignCenter)
+            favorite_item.setForeground(QBrush(QColor("#f078b7" if liked else "#9a86a1")))
+            favorite_item.setToolTip("Убрать из избранного" if liked else "В избранное")
+            favorite_item.setData(Qt.UserRole, track_id)
+            self.table.setItem(row, 5, favorite_item)
+            self.table.setRowHeight(row, 43)
+
+        self.track_count.setText(f"{len(filtered)} / {len(self.visible_tracks)} ТРЕКОВ")
+
+    def set_nav_state(self):
+        active_kind = self.current_view[0]
+        active_playlist = active_kind == "playlist"
+        mapping = {
+            self.nav_library: active_kind == "library",
+            self.nav_playlists: active_playlist,
+            self.nav_favorites: active_kind == "favorites",
+            self.nav_artists: active_kind == "artists",
+            self.nav_albums: active_kind == "albums",
+        }
+        for button, active in mapping.items():
+            button.setProperty("active", active)
+            button.style().unpolish(button)
+            button.style().polish(button)
 
     def show_library(self):
         self.current_view = ("library", None)
         self.refresh_view()
 
+    def show_playlists(self):
+        playlists = self.db.playlists()
+        if playlists:
+            self.current_view = ("playlist", playlists[0]["id"])
+            self.refresh_playlist_nav()
+            self.refresh_view()
+        else:
+            self.create_playlist()
+
     def show_favorites(self):
         self.current_view = ("favorites", None)
+        self.refresh_view()
+
+    def show_artists(self):
+        self.current_view = ("artists", None)
+        self.refresh_view()
+
+    def show_albums(self):
+        self.current_view = ("albums", None)
         self.refresh_view()
 
     def on_playlist_clicked(self, item):
         self.current_view = ("playlist", item.data(Qt.UserRole))
         self.refresh_view()
 
+    def on_table_cell_clicked(self, row, column):
+        if column != 5:
+            return
+        item = self.table.item(row, 5)
+        track_id = item.data(Qt.UserRole) if item else None
+        if track_id is None:
+            return
+        self.db.toggle_favorite(track_id)
+        self.refresh_view()
+
     def create_playlist(self):
-        name, ok = QInputDialog.getText(self, "New mixtape", "Give your mixtape a name:")
+        name, ok = QInputDialog.getText(self, "Новый плейлист", "Название плейлиста:")
         if not ok or not name.strip():
             return
         playlist_id = self.db.create_playlist(name)
         if playlist_id is None:
-            QMessageBox.information(self, "Mixtape exists", "A mixtape with that name already exists.")
+            QMessageBox.information(self, "Плейлист уже существует", "Плейлист с таким названием уже есть.")
             return
         self.current_view = ("playlist", playlist_id)
         self.refresh_playlist_nav()
         self.refresh_view()
 
     def import_tracks(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, "Import your music", "", AUDIO_FILTER)
+        paths, _ = QFileDialog.getOpenFileNames(self, "Импортировать музыку", "", AUDIO_FILTER)
         if not paths:
             return
         added = 0
@@ -971,17 +1182,17 @@ class AfterglowWindow(QMainWindow):
         self.all_tracks_cache = self.db.all_tracks()
         self.refresh_playlist_nav()
         self.refresh_view()
-        self.statusBar().showMessage(f"Added {added} new track(s) to your local library", 4500)
+        self.statusBar().showMessage(f"Добавлено новых треков: {added}", 4500)
 
     def selected_track_id(self):
         row = self.table.currentRow()
         if row < 0:
             return None
-        item = self.table.item(row, 0)
+        item = self.table.item(row, 1)
         return item.data(Qt.UserRole) if item else None
 
     def play_table_row(self, row, column):
-        item = self.table.item(row, 0)
+        item = self.table.item(row, 1)
         if item:
             self.play_track(item.data(Qt.UserRole))
 
@@ -993,7 +1204,7 @@ class AfterglowWindow(QMainWindow):
             return
         _, path, title, artist, album, duration, cover = track
         if not Path(path).exists():
-            QMessageBox.warning(self, "File not found", f"This audio file is missing:\n{path}")
+            QMessageBox.warning(self, "Файл не найден", f"Аудиофайл не найден:\n{path}")
             return
         self.current_track_id = track_id
         self.visualizer.reset_spectrum()
@@ -1001,26 +1212,41 @@ class AfterglowWindow(QMainWindow):
             self.player.load(path)
             self.player.play()
         except Exception as exc:
-            QMessageBox.warning(self, "Audio playback", str(exc))
+            QMessageBox.warning(self, "Ошибка воспроизведения", str(exc))
             return
         self.now_title.setText(title)
         self.now_artist.setText(artist)
-        self.now_album.setText(album.upper())
+        self.now_album.setText(album.upper() if album else "AFTERGLOW")
+        self.panel_title.setText(title)
+        self.panel_artist.setText(f"{artist}  ·  {album}" if album else artist)
         self.set_cover(cover)
         self.refresh_favorite_button()
-        self.statusBar().showMessage(f"NOW PLAYING  ·  {title}", 3000)
+        self.statusBar().showMessage(f"СЕЙЧАС ИГРАЕТ  ·  {title}", 3000)
 
     def set_cover(self, cover_path):
-        if cover_path and Path(cover_path).exists():
-            pixmap = QPixmap(cover_path)
-            if not pixmap.isNull():
-                self.art.setPixmap(
-                    pixmap.scaled(58, 58, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-                )
-                self.art.setText("")
-                return
-        self.art.setPixmap(QPixmap())
-        self.art.setText("♫")
+        pixmap = QPixmap(str(cover_path)) if cover_path and Path(cover_path).is_file() else QPixmap()
+        if pixmap.isNull():
+            fallback = Path(__file__).resolve().parent / "assets" / "los_angeles_night.jpg"
+            pixmap = QPixmap(str(fallback)) if fallback.is_file() else QPixmap()
+
+        if pixmap.isNull():
+            self.art.setPixmap(QPixmap())
+            self.art.setText("♫")
+            self.panel_cover.setPixmap(QPixmap())
+            return
+
+        self.art.setPixmap(
+            pixmap.scaled(58, 58, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        )
+        self.art.setText("")
+        self.panel_cover.setPixmap(
+            pixmap.scaled(
+                self.panel_cover.size(),
+                Qt.KeepAspectRatioByExpanding,
+                Qt.SmoothTransformation,
+            )
+        )
+        self.panel_cover.setText("")
 
     def toggle_play(self):
         if self.player.is_playing:
@@ -1034,11 +1260,13 @@ class AfterglowWindow(QMainWindow):
         elif self.visible_tracks:
             self.play_track(self.visible_tracks[0][0])
         else:
-            self.statusBar().showMessage("Import some tracks to start listening.", 3500)
+            self.statusBar().showMessage("Импортируй музыку, чтобы начать слушать.", 3500)
 
     def update_play_button(self, playing):
         playing = bool(playing)
-        self.play_btn.setText("Ⅱ" if playing else "▶")
+        icon = "Ⅱ" if playing else "▶"
+        self.play_btn.setText(icon)
+        self.panel_play_btn.setText(icon)
         self.visualizer.set_playing(playing)
 
     def _playback_list(self):
@@ -1098,11 +1326,19 @@ class AfterglowWindow(QMainWindow):
         self.favorite_btn.setProperty("active", active)
         self.favorite_btn.style().unpolish(self.favorite_btn)
         self.favorite_btn.style().polish(self.favorite_btn)
+        if hasattr(self, "panel_favorite_btn"):
+            self.panel_favorite_btn.setText("♥" if active else "♡")
+            self.panel_favorite_btn.setProperty("active", active)
+            self.panel_favorite_btn.style().unpolish(self.panel_favorite_btn)
+            self.panel_favorite_btn.style().polish(self.panel_favorite_btn)
+            self.panel_favorite_btn.setToolTip(
+                "Убрать из избранного" if active else "Добавить в избранное"
+            )
 
     def add_selected_to_playlist(self):
         track_id = self.selected_track_id()
         if track_id is None:
-            QMessageBox.information(self, "Select a track", "Choose a track in the list first.")
+            QMessageBox.information(self, "Выбери трек", "Сначала выбери композицию в списке.")
             return
         playlists = self.db.playlists()
         if not playlists:
@@ -1135,24 +1371,33 @@ class AfterglowWindow(QMainWindow):
             if self.current_track_id == track_id:
                 self.player.stop()
                 self.current_track_id = None
-                self.now_title.setText("Nothing playing")
-                self.now_artist.setText("Choose a track from your library")
-                self.now_album.setText("AFTERGLOW FM")
+                self.now_title.setText("Ничего не воспроизводится")
+                self.now_artist.setText("Выбери трек из библиотеки")
+                self.now_album.setText("AFTERGLOW")
+                self.panel_title.setText("Ничего не играет")
+                self.panel_artist.setText("Выбери трек из своей библиотеки")
                 self.set_cover("")
+                self.update_play_button(False)
         self.refresh_everything()
 
     def table_context_menu(self, pos):
         row = self.table.rowAt(pos.y())
         if row < 0:
             return
-        item = self.table.item(row, 0)
+        item = self.table.item(row, 1)
+        if item is None:
+            return
         track_id = item.data(Qt.UserRole)
         menu = QMenu(self)
-        play_action = menu.addAction("Play track")
-        fav_action = menu.addAction("Remove from favorites" if self.db.is_favorite(track_id) else "Add to favorites")
+        play_action = menu.addAction("Воспроизвести")
+        fav_action = menu.addAction(
+            "Убрать из избранного" if self.db.is_favorite(track_id) else "Добавить в избранное"
+        )
         menu.addSeparator()
-        add_action = menu.addAction("Add to mixtape…")
-        remove_action = menu.addAction("Remove from this mixtape" if self.current_view[0] == "playlist" else "Remove from library")
+        add_action = menu.addAction("Добавить в плейлист…")
+        remove_action = menu.addAction(
+            "Убрать из плейлиста" if self.current_view[0] == "playlist" else "Удалить из библиотеки"
+        )
         chosen = menu.exec(self.table.viewport().mapToGlobal(pos))
         if chosen == play_action:
             self.play_track(track_id)
@@ -1161,10 +1406,10 @@ class AfterglowWindow(QMainWindow):
             self.refresh_view()
             self.refresh_favorite_button()
         elif chosen == add_action:
-            self.table.setCurrentCell(row, 0)
+            self.table.setCurrentCell(row, 1)
             self.add_selected_to_playlist()
         elif chosen == remove_action:
-            self.table.setCurrentCell(row, 0)
+            self.table.setCurrentCell(row, 1)
             self.remove_selected()
 
     def toggle_shuffle(self):
@@ -1182,9 +1427,9 @@ class AfterglowWindow(QMainWindow):
             "one": "↻¹",
         }
         tooltips = {
-            "off": "Repeat off",
-            "all": "Repeat all tracks",
-            "one": "Repeat current track",
+            "off": "Повтор выключен",
+            "all": "Повторять весь список",
+            "one": "Повторять текущий трек",
         }
         self.repeat_btn.setText(labels[self.repeat_mode])
         self.repeat_btn.setToolTip(tooltips[self.repeat_mode])
@@ -1219,7 +1464,7 @@ class AfterglowWindow(QMainWindow):
         return f"{seconds // 60}:{seconds % 60:02d}"
 
     def show_player_error(self, error_message):
-        self.statusBar().showMessage("Playback issue: " + str(error_message), 9000)
+        self.statusBar().showMessage("Проблема воспроизведения: " + str(error_message), 9000)
 
     def closeEvent(self, event):
         update_dialog = getattr(self, "update_dialog", None)

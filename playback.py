@@ -1,4 +1,4 @@
-"""Small, deterministic helpers for selecting the next track in AFTERGLOW FM."""
+"""Small, deterministic helpers for selecting the next track in AFTERGLOW."""
 
 from __future__ import annotations
 

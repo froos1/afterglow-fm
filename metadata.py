@@ -18,7 +18,7 @@ def _runtime_cover_dir():
 
         app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
         if not app_data:
-            app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW FM")
+            app_data = str(Path.home() / "AppData" / "Roaming" / "AFTERGLOW")
         cover_dir = Path(app_data) / "covers"
     else:
         cover_dir = COVER_DIR

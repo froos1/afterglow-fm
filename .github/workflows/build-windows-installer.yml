@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.6). Leave blank to build only."
+        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.1.0). Leave blank to build only."
         required: false
-        default: "v1.0.6"
+        default: "v1.1.0"
         type: string
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build AFTERGLOW FM Setup.exe
+    name: Build AFTERGLOW Setup.exe
     runs-on: windows-latest
     timeout-minutes: 60
 
@@ -48,18 +48,18 @@ jobs:
         shell: pwsh
 
       - name: Build production GUI application with PyInstaller
-        run: python -m PyInstaller --noconfirm --clean AFTERGLOW_FM.spec
+        run: python -m PyInstaller --noconfirm --clean AFTERGLOW.spec
         shell: pwsh
 
       - name: Build console diagnostics application with PyInstaller
-        run: python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_FM_DIAGNOSTICS.spec
+        run: python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_DIAGNOSTICS.spec
         shell: pwsh
 
       - name: Smoke-test frozen application and print bootloader errors
         run: |
-          $exe = "dist-diagnostics\AFTERGLOW FM Diagnostics\AFTERGLOW FM Diagnostics.exe"
-          $testLog = Join-Path $env:TEMP "afterglow_fm_self_test.log"
-          $consoleLog = Join-Path $env:TEMP "afterglow_fm_self_test_console.log"
+          $exe = "dist-diagnostics\AFTERGLOW Diagnostics\AFTERGLOW Diagnostics.exe"
+          $testLog = Join-Path $env:TEMP "afterglow_self_test.log"
+          $consoleLog = Join-Path $env:TEMP "afterglow_self_test_console.log"
 
           if (-not (Test-Path -LiteralPath $exe)) {
             throw "Diagnostic executable not found: $exe"
@@ -95,8 +95,8 @@ jobs:
 
       - name: Verify files before creating installer
         run: |
-          $buildDir = "dist\AFTERGLOW FM"
-          $exe = Join-Path $buildDir "AFTERGLOW FM.exe"
+          $buildDir = "dist\AFTERGLOW"
+          $exe = Join-Path $buildDir "AFTERGLOW.exe"
           $pythonDll = Join-Path $buildDir "_internal\python311.dll"
           if (-not (Test-Path -LiteralPath $exe)) { throw "PyInstaller app executable is missing: $exe" }
           if (-not (Test-Path -LiteralPath $pythonDll)) { throw "PyInstaller Python runtime DLL is missing: $pythonDll" }
@@ -124,10 +124,10 @@ jobs:
           }
           if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup." }
 
-          & $iscc "installer\AFTERGLOW_FM.iss"
+          & $iscc "installer\AFTERGLOW.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-          $installer = "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe"
+          $installer = "installer-output\AFTERGLOW-Setup-1.1.0.exe"
           if (-not (Test-Path -LiteralPath $installer)) {
             throw "Setup.exe was not created: $installer"
           }
@@ -142,10 +142,10 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: AFTERGLOW-FM-Setup-1.0.6
+          name: AFTERGLOW-Setup-1.1.0
           path: |
-            installer-output/AFTERGLOW-FM-Setup-1.0.6.exe
-            installer-output/AFTERGLOW-FM-Setup-1.0.6.exe.sha256
+            installer-output/AFTERGLOW-Setup-1.1.0.exe
+            installer-output/AFTERGLOW-Setup-1.1.0.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -154,5 +154,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe" "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe.sha256" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-Setup-1.1.0.exe" "installer-output\AFTERGLOW-Setup-1.1.0.exe.sha256" --clobber
         shell: pwsh

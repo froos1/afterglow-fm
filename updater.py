@@ -35,7 +35,7 @@ def _request(url: str, *, max_bytes: int, stream: bool = False):
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "AFTERGLOW-FM-Updater",
+            "User-Agent": "AFTERGLOW-Updater",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         },
@@ -92,11 +92,11 @@ class ReleaseCheckWorker(QThread):
                 self.completed.emit({
                     "available": False,
                     "latest": latest,
-                    "message": f"У тебя уже последняя версия AFTERGLOW FM ({self.current_version}).",
+                    "message": f"У тебя уже последняя версия AFTERGLOW ({self.current_version}).",
                 })
                 return
 
-            installer_name = f"AFTERGLOW-FM-Setup-{latest}.exe"
+            installer_name = f"AFTERGLOW-Setup-{latest}.exe"
             checksum_name = installer_name + ".sha256"
             assets = release.get("assets") or []
             installer_asset = next(
@@ -138,7 +138,7 @@ class ReleaseCheckWorker(QThread):
                 "current": self.current_version,
                 "latest": latest,
                 "tag": tag,
-                "name": str(release.get("name") or f"AFTERGLOW FM {tag}"),
+                "name": str(release.get("name") or f"AFTERGLOW {tag}"),
                 "notes": notes[:5000],
                 "installer_name": installer_name,
                 "installer_url": installer_url,
@@ -151,7 +151,7 @@ class ReleaseCheckWorker(QThread):
             if exc.code == 404:
                 self.failed.emit(
                     "GitHub вернул 404 для latest release. Если репозиторий "
-                    "AFTERGLOW FM приватный, приложение не может читать его "
+                    "AFTERGLOW приватный, приложение не может читать его "
                     "релизы без авторизации. Не добавляй токен в код программы."
                 )
             elif exc.code == 403:
@@ -193,7 +193,7 @@ class InstallerDownloadWorker(QThread):
                 raise RuntimeError("Не удалось получить SHA-256 контрольную сумму установщика.")
 
             app_data = QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation)
-            base_dir = Path(app_data) if app_data else Path.home() / "AppData" / "Local" / "AFTERGLOW FM"
+            base_dir = Path(app_data) if app_data else Path.home() / "AppData" / "Local" / "AFTERGLOW"
             update_dir = base_dir / "updates"
             update_dir.mkdir(parents=True, exist_ok=True)
 
@@ -260,7 +260,7 @@ class UpdateDialog(QDialog):
         self.download_worker = None
 
         self.setObjectName("updateWindow")
-        self.setWindowTitle("AFTERGLOW FM · UPDATE CENTER")
+        self.setWindowTitle("AFTERGLOW · UPDATE CENTER")
         self.setModal(True)
         self.setMinimumWidth(560)
         self.resize(620, 450)
@@ -282,7 +282,7 @@ class UpdateDialog(QDialog):
         outer.setContentsMargins(18, 16, 18, 15)
         outer.setSpacing(11)
 
-        heading = QLabel("AFTERGLOW FM · UPDATE CENTER")
+        heading = QLabel("AFTERGLOW · UPDATE CENTER")
         heading.setObjectName("updateHeading")
         outer.addWidget(heading)
 
@@ -385,7 +385,7 @@ class UpdateDialog(QDialog):
         )
         notes = info.get("notes") or "В этом релизе нет описания изменений."
         self.notes_label.setText(
-            f"{info.get('name', 'AFTERGLOW FM update')}\n\n{notes}"
+            f"{info.get('name', 'AFTERGLOW update')}\n\n{notes}"
         )
         self.download_button.setEnabled(True)
 
@@ -407,7 +407,7 @@ class UpdateDialog(QDialog):
         self.install_button.setEnabled(False)
         self.progress.setValue(0)
         self.progress.show()
-        self.status_label.setText(f"Загружаем AFTERGLOW FM {self.release_info['latest']}…")
+        self.status_label.setText(f"Загружаем AFTERGLOW {self.release_info['latest']}…")
         self.notes_label.setText(
             "Загрузка установщика из GitHub Releases. После загрузки будет проверена SHA-256 сумма."
         )
@@ -453,7 +453,7 @@ class UpdateDialog(QDialog):
         answer = QMessageBox.question(
             self,
             "Установить обновление?",
-            "AFTERGLOW FM закроется, чтобы установить новую версию. "
+            "AFTERGLOW закроется, чтобы установить новую версию. "
             "Музыкальная библиотека, плейлисты и сохранённые EQ-пресеты останутся на месте.\n\n"
             "Продолжить?",
             QMessageBox.Yes | QMessageBox.No,
@@ -474,7 +474,7 @@ class UpdateDialog(QDialog):
             QMessageBox.warning(self, "Не удалось запустить установщик", str(exc))
             return
 
-        self.status_label.setText("Установщик запущен. AFTERGLOW FM закрывается…")
+        self.status_label.setText("Установщик запущен. AFTERGLOW закрывается…")
         self.install_button.setEnabled(False)
         app = QApplication.instance()
         QTimer.singleShot(500, app.quit)

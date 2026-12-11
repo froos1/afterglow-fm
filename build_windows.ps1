@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 
-Write-Host "== AFTERGLOW FM: building Windows application ==" -ForegroundColor Cyan
+Write-Host "== AFTERGLOW: building Windows application ==" -ForegroundColor Cyan
 
 python -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
@@ -9,15 +9,15 @@ if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
 python -m pip install -r requirements-build.txt
 if ($LASTEXITCODE -ne 0) { throw "Installing build requirements failed." }
 
-python -m PyInstaller --noconfirm --clean AFTERGLOW_FM.spec
+python -m PyInstaller --noconfirm --clean AFTERGLOW.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
 
-python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_FM_DIAGNOSTICS.spec
+python -m PyInstaller --noconfirm --clean --distpath dist-diagnostics --workpath build-diagnostics AFTERGLOW_DIAGNOSTICS.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller diagnostic build failed." }
 
-$testExe = "dist-diagnostics\AFTERGLOW FM Diagnostics\AFTERGLOW FM Diagnostics.exe"
-$testLog = Join-Path $env:TEMP "afterglow_fm_self_test.log"
-$consoleLog = Join-Path $env:TEMP "afterglow_fm_self_test_console.log"
+$testExe = "dist-diagnostics\AFTERGLOW Diagnostics\AFTERGLOW Diagnostics.exe"
+$testLog = Join-Path $env:TEMP "afterglow_self_test.log"
+$consoleLog = Join-Path $env:TEMP "afterglow_self_test_console.log"
 if (-not (Test-Path -LiteralPath $testExe)) { throw "Diagnostic executable not found: $testExe" }
 if (Test-Path -LiteralPath $testLog) { Remove-Item -LiteralPath $testLog -Force }
 if (Test-Path -LiteralPath $consoleLog) { Remove-Item -LiteralPath $consoleLog -Force }
@@ -33,8 +33,8 @@ if (-not (Select-String -Path $testLog -Pattern "^RESULT: SUCCESS$" -Quiet)) {
 }
 
 
-$buildDir = "dist\AFTERGLOW FM"
-$installerExe = Join-Path $buildDir "AFTERGLOW FM.exe"
+$buildDir = "dist\AFTERGLOW"
+$installerExe = Join-Path $buildDir "AFTERGLOW.exe"
 $pythonDll = Join-Path $buildDir "_internal\python311.dll"
 if (-not (Test-Path -LiteralPath $installerExe)) { throw "PyInstaller app executable is missing: $installerExe" }
 if (-not (Test-Path -LiteralPath $pythonDll)) { throw "PyInstaller Python runtime DLL is missing: $pythonDll" }
@@ -59,10 +59,10 @@ if (-not $iscc) {
 }
 
 Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
-& $iscc "installer\AFTERGLOW_FM.iss"
+& $iscc "installer\AFTERGLOW.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe"
+$installer = "installer-output\AFTERGLOW-Setup-1.1.0.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }

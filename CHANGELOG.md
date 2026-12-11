@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.0 — AFTERGLOW visual redesign
+
+- Rebuilt the main window around the new reference: left navigation, searchable track table, dedicated Now Playing panel and full-width bottom transport bar.
+- Added the original AFTERGLOW sunset / palm-tree / orbital logo and new Windows application icon.
+- Removed "FM" from the player name, window titles, dialogs, shortcuts, installer and update package names.
+- Preserved playback, auto-advance, shuffle/repeat, library, playlists, favorites, DSP equalizer, custom backgrounds and the in-app update centre.
+- Migrates existing library data, cached artwork and appearance preferences from the previous application folder.
+- Windows installer output is `AFTERGLOW-Setup-1.1.0.exe`.
+
+
 ## v1.0.6 — Auto-play and in-app updates
 
 - Fixed end-of-track detection with a timer-backed QAudioSink drain check and deferred track switching.
@@ -11,7 +21,7 @@
 
 ## v1.0.5 — Installer launcher packaging fix
 
-- Install the main `AFTERGLOW FM.exe` explicitly into the installation root.
+- Install the main `AFTERGLOW.exe` explicitly into the installation root.
 - Copy PyInstaller's `_internal` runtime directory separately and recursively.
 - Verify the executable and `python311.dll` are present before creating Setup.exe.
 

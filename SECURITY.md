@@ -12,7 +12,7 @@ If GitHub's **Private vulnerability reporting** is enabled for this repository, 
 
 ## Data handling
 
-AFTERGLOW FM is a local desktop application. Its SQLite library may contain local file paths and listening-library metadata. Do not upload personal databases, audio tracks, custom artwork, environment files, access tokens, or private keys to this repository.
+AFTERGLOW is a local desktop application. Its SQLite library may contain local file paths and listening-library metadata. Do not upload personal databases, audio tracks, custom artwork, environment files, access tokens, or private keys to this repository.
 
 ## Scope of automated checks
 

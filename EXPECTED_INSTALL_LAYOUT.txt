@@ -1,7 +1,7 @@
 Expected installed layout:
 
-AFTERGLOW FM/
-├── AFTERGLOW FM.exe
+AFTERGLOW/
+├── AFTERGLOW.exe
 ├── _internal/
 │   ├── python311.dll
 │   ├── PySide6/

@@ -9,7 +9,7 @@ from PySide6.QtCore import QCoreApplication, QStandardPaths
 
 
 APP_ORG = "AFTERGLOW"
-APP_NAME = "AFTERGLOW FM"
+APP_NAME = "AFTERGLOW"
 
 
 def main() -> int:

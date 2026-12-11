@@ -1,7 +1,7 @@
-# AFTERGLOW FM
+# AFTERGLOW
 
 <p align="center">
-  <img src="assets/los_angeles_night.jpg" alt="AFTERGLOW FM — dark neon Los Angeles night banner" width="100%">
+  <img src="assets/afterglow_logo.png" alt="AFTERGLOW — synthwave sunset logo" width="100%">
 </p>
 
 <p align="center">
@@ -12,10 +12,10 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-9b82a8">
   <img alt="UI" src="https://img.shields.io/badge/UI-PySide6-9b6588">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20Desktop-392c46">
-  <img alt="Release" src="https://img.shields.io/badge/Release-v1.0.6-b96580">
+  <img alt="Release" src="https://img.shields.io/badge/Release-v1.1.0-e66bac">
 </p>
 
-AFTERGLOW FM — персональный музыкальный плеер для локальной коллекции. Музыка остаётся на компьютере: приложение не загружает аудиофайлы на сервер.
+AFTERGLOW — персональный музыкальный плеер для локальной коллекции. Музыка остаётся на компьютере: приложение не загружает аудиофайлы на сервер.
 
 ## Возможности
 
@@ -32,7 +32,7 @@ AFTERGLOW FM — персональный музыкальный плеер дл
 
 ## Установка для Windows
 
-Скачай `AFTERGLOW-FM-Setup-1.0.6.exe` из [GitHub Releases](https://github.com/froos1/afterglow-fm/releases/tag/v1.0.6), запусти установщик и следуй подсказкам.
+Скачай `AFTERGLOW-Setup-1.1.0.exe` из [GitHub Releases](https://github.com/froos1/afterglow-fm/releases/tag/v1.1.0), запусти установщик и следуй подсказкам.
 
 Установщик включает Python-приложение и его зависимости; отдельная установка Python для обычного запуска не нужна.
 
@@ -40,7 +40,7 @@ AFTERGLOW FM — персональный музыкальный плеер дл
 
 ## Обновление из приложения
 
-Открой `SOFTWARE UPDATES` в боковой панели. Update Center проверяет последний стабильный GitHub Release, загружает Windows-установщик и сверяет его SHA-256 с файлом контрольной суммы из релиза. После подтверждения запускается Inno Setup для обновления приложения на месте; локальная база и настройки находятся вне каталога установки.
+Открой `ОБНОВЛЕНИЯ` в боковой панели. Update Center проверяет последний стабильный GitHub Release, загружает Windows-установщик и сверяет его SHA-256 с файлом контрольной суммы из релиза. После подтверждения запускается Inno Setup для обновления приложения на месте; локальная база и настройки находятся вне каталога установки.
 
 **Доступность обновлений:** Update Center использует публичный GitHub Releases API без встроенного токена. Репозиторий с релизами должен быть публичным. Для приватного репозитория GitHub возвращает 404 без авторизации; не встраивайте личный токен в приложение. Можно использовать отдельный публичный репозиторий только для установщиков/релизов и указать его в `updater.py` (`UPDATE_REPOSITORY`).
 
@@ -83,8 +83,8 @@ python main.py
 ## Сборка Windows Setup.exe
 
 В репозитории есть:
-- `AFTERGLOW_FM.spec` — конфигурация PyInstaller;
-- `installer/AFTERGLOW_FM.iss` — скрипт Inno Setup;
+- `AFTERGLOW.spec` — конфигурация PyInstaller;
+- `installer/AFTERGLOW.iss` — скрипт Inno Setup;
 - `build_windows.ps1` — локальная сборка;
 - `.github/workflows/build-windows-installer.yml` — сборка на Windows runner и прикрепление Setup.exe к существующему GitHub Release.
 
