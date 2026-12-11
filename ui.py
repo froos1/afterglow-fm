@@ -4,7 +4,7 @@ import shutil
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QSettings, QStandardPaths
+from PySide6.QtCore import Qt, QSettings, QStandardPaths, QTimer
 from PySide6.QtGui import QPixmap, QAction
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -16,6 +16,9 @@ from database import LibraryDB
 from metadata import read_metadata
 from widgets import SunsetScene, VhsVisualizer, StiffRotaryKnob
 from audio_engine import AudioEngine
+from playback import choose_next_track
+from updater import UpdateDialog
+from version import APP_VERSION
 
 AUDIO_FILTER = "Audio files (*.mp3 *.wav *.flac *.m4a *.aac *.ogg);;All files (*)"
 
@@ -240,7 +243,7 @@ class EqualizerWindow(QDialog):
 class AfterglowWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("AFTERGLOW FM — Local Music Player")
+        self.setWindowTitle(f"AFTERGLOW FM — Local Music Player · v{APP_VERSION}")
         self.resize(1320, 840)
         self.setMinimumSize(1000, 680)
         self.db = LibraryDB()
@@ -250,13 +253,17 @@ class AfterglowWindow(QMainWindow):
         self.current_track_id = None
         self.is_seeking = False
         self.shuffle = False
-        self.repeat = False
+        self.repeat_mode = "off"
+        self._auto_advance_pending = False
+        self.auto_advance_timer = QTimer(self)
+        self.auto_advance_timer.setSingleShot(True)
+        self.auto_advance_timer.timeout.connect(self.on_track_finished)
 
         self.player = AudioEngine(self)
         self.player.positionChanged.connect(self.update_position)
         self.player.durationChanged.connect(self.update_duration)
         self.player.stateChanged.connect(self.update_play_button)
-        self.player.finished.connect(self.on_track_finished)
+        self.player.finished.connect(self.schedule_track_advance)
         self.player.errorOccurred.connect(self.show_player_error)
 
         self.build_ui()
@@ -302,6 +309,12 @@ class AfterglowWindow(QMainWindow):
         self.nav_favorites.setStyleSheet("text-align:left;")
         self.nav_favorites.clicked.connect(self.show_favorites)
         side.addWidget(self.nav_favorites)
+
+        self.update_button = QPushButton("↻   SOFTWARE UPDATES")
+        self.update_button.setStyleSheet("text-align:left;")
+        self.update_button.setToolTip("Check for a newer AFTERGLOW FM release")
+        self.update_button.clicked.connect(self.open_update_center)
+        side.addWidget(self.update_button)
 
         playlist_head = QHBoxLayout()
         playlist_label = QLabel("YOUR MIXTAPES")
@@ -487,6 +500,7 @@ class AfterglowWindow(QMainWindow):
         self.repeat_btn = QPushButton("↻")
         self.repeat_btn.setObjectName("mode")
         self.repeat_btn.clicked.connect(self.toggle_repeat)
+        self.repeat_btn.setToolTip("Repeat off")
         p.addWidget(self.repeat_btn)
         volume_label = QLabel("VOL")
         volume_label.setObjectName("eyebrow")
@@ -500,6 +514,12 @@ class AfterglowWindow(QMainWindow):
         main.addWidget(playerbar)
 
 
+
+    def open_update_center(self):
+        dialog = UpdateDialog(self, APP_VERSION)
+        self.update_dialog = dialog
+        dialog.exec()
+        self.update_dialog = None
 
     def build_banner_window(self):
         dialog = BannerAppearanceWindow(self)
@@ -966,6 +986,8 @@ class AfterglowWindow(QMainWindow):
             self.play_track(item.data(Qt.UserRole))
 
     def play_track(self, track_id):
+        self.auto_advance_timer.stop()
+        self._auto_advance_pending = False
         track = self.db.get_track(track_id)
         if not track:
             return
@@ -1004,6 +1026,10 @@ class AfterglowWindow(QMainWindow):
         if self.player.is_playing:
             self.player.pause()
         elif self.player.has_track:
+            # If the user restarts the just-finished track during the small
+            # hand-off window, cancel the pending automatic next-track action.
+            self.auto_advance_timer.stop()
+            self._auto_advance_pending = False
             self.player.play()
         elif self.visible_tracks:
             self.play_track(self.visible_tracks[0][0])
@@ -1021,43 +1047,42 @@ class AfterglowWindow(QMainWindow):
             tracks = self.db.all_tracks()
         return tracks
 
-    def next_track(self):
+    def next_track(self, automatic=False):
         tracks = self._playback_list()
-        if not tracks:
-            return
-        ids = [t[0] for t in tracks]
-        if self.current_track_id not in ids:
-            self.play_track(ids[0])
-            return
-        index = ids.index(self.current_track_id)
-        if self.shuffle and len(ids) > 1:
-            options = [track_id for track_id in ids if track_id != self.current_track_id]
-            self.play_track(random.choice(options))
-        elif index + 1 < len(ids):
-            self.play_track(ids[index + 1])
-        elif self.repeat:
-            self.play_track(ids[0])
-        else:
+        ids = [track[0] for track in tracks]
+        next_id = choose_next_track(
+            ids,
+            self.current_track_id,
+            shuffle=self.shuffle,
+            repeat_mode=self.repeat_mode,
+            automatic=automatic,
+        )
+        if next_id is None:
             self.player.stop()
+            return
+        self.play_track(next_id)
 
     def previous_track(self):
         if self.player.position() > 3500:
             self.player.setPosition(0)
             return
         tracks = self._playback_list()
-        if not tracks:
-            return
-        ids = [t[0] for t in tracks]
-        if self.current_track_id in ids:
+        ids = [track[0] for track in tracks]
+        if self.current_track_id in ids and ids:
             index = ids.index(self.current_track_id)
             self.play_track(ids[(index - 1) % len(ids)])
 
+    def schedule_track_advance(self):
+        # Do not load the next file from inside QAudioSink.stateChanged.
+        # Let the output callback return first, then switch the decoder/sink.
+        if self._auto_advance_pending:
+            return
+        self._auto_advance_pending = True
+        self.auto_advance_timer.start(140)
+
     def on_track_finished(self):
-        if self.repeat and self.current_track_id is not None:
-            self.player.setPosition(0)
-            self.player.play()
-        else:
-            self.next_track()
+        self._auto_advance_pending = False
+        self.next_track(automatic=True)
 
     def toggle_current_favorite(self):
         if self.current_track_id is None:
@@ -1147,8 +1172,23 @@ class AfterglowWindow(QMainWindow):
         self.set_mode_button(self.shuffle_btn, self.shuffle)
 
     def toggle_repeat(self):
-        self.repeat = not self.repeat
-        self.set_mode_button(self.repeat_btn, self.repeat)
+        modes = ("off", "all", "one")
+        current_index = modes.index(self.repeat_mode)
+        self.repeat_mode = modes[(current_index + 1) % len(modes)]
+
+        labels = {
+            "off": "↻",
+            "all": "↻∞",
+            "one": "↻¹",
+        }
+        tooltips = {
+            "off": "Repeat off",
+            "all": "Repeat all tracks",
+            "one": "Repeat current track",
+        }
+        self.repeat_btn.setText(labels[self.repeat_mode])
+        self.repeat_btn.setToolTip(tooltips[self.repeat_mode])
+        self.set_mode_button(self.repeat_btn, self.repeat_mode != "off")
 
     @staticmethod
     def set_mode_button(button, active):
@@ -1182,10 +1222,24 @@ class AfterglowWindow(QMainWindow):
         self.statusBar().showMessage("Playback issue: " + str(error_message), 9000)
 
     def closeEvent(self, event):
+        update_dialog = getattr(self, "update_dialog", None)
+        if update_dialog is not None and update_dialog.is_busy:
+            QMessageBox.information(
+                self,
+                "Update in progress",
+                "Дождись завершения проверки или загрузки обновления, затем закрой приложение.",
+            )
+            event.ignore()
+            return
+
         if hasattr(self, "eq_window"):
             self.eq_window.close()
         if hasattr(self, "banner_window"):
             self.banner_window.close()
+        if update_dialog is not None:
+            update_dialog.close()
+        if hasattr(self, "auto_advance_timer"):
+            self.auto_advance_timer.stop()
         self.player.close()
         self.visualizer.reset_spectrum()
         self.db.close()

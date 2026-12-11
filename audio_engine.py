@@ -20,6 +20,7 @@ class ProcessedAudioDevice(QIODevice):
         self.sample_rate = int(sample_rate)
         self.channels = int(audio_format.channelCount())
         self.cursor = max(0, min(int(start_frame), len(samples)))
+        self.start_frame = self.cursor
         self.bytes_per_sample = self._bytes_per_sample(audio_format.sampleFormat())
         self.bytes_per_frame = self.bytes_per_sample * self.channels
         self.open(QIODevice.OpenModeFlag.ReadOnly)
@@ -100,6 +101,7 @@ class AudioEngine(QObject):
         self._loaded = False
         self._volume = 0.72
         self._sink_start_processed_us = 0
+        self._completion_emitted = False
 
         self.position_timer = QTimer(self)
         self.position_timer.timeout.connect(self._emit_position)
@@ -232,6 +234,7 @@ class AudioEngine(QObject):
             self._loaded = True
             self._paused = False
             self._playing = False
+            self._completion_emitted = False
             self.durationChanged.emit(self.duration_ms)
             self.positionChanged.emit(0)
         except Exception as exc:
@@ -285,6 +288,7 @@ class AudioEngine(QObject):
 
         try:
             self._make_sink_and_stream(start_frame)
+            self._completion_emitted = False
             self._playing = True
             self._paused = False
             self._sink_start_processed_us = 0
@@ -312,6 +316,7 @@ class AudioEngine(QObject):
         was_active = self._playing or self._paused
         self._playing = False
         self._paused = False
+        self._completion_emitted = True
         if self.sink is not None:
             self.sink.stop()
             self.sink.deleteLater()
@@ -350,6 +355,7 @@ class AudioEngine(QObject):
             self.stream_device = None
 
         self.base_position_ms = target
+        self._completion_emitted = False
         self.dsp.reset()
         self.positionChanged.emit(target)
 
@@ -393,16 +399,53 @@ class AudioEngine(QObject):
     def _emit_position(self):
         if self._playing:
             self.positionChanged.emit(self.position())
+            self._check_end_of_track()
 
     def _on_sink_state(self, state):
-        if state == QtAudio.IdleState and self._playing:
-            if self.stream_device is not None and self.stream_device.cursor >= len(self.samples):
-                self._playing = False
-                self._paused = False
-                self.base_position_ms = self.duration_ms
-                self.positionChanged.emit(self.duration_ms)
-                self.stateChanged.emit(False)
-                self.finished.emit()
+        # Some Windows audio backends emit IdleState only after the final
+        # QIODevice block is consumed. The timer poll below is a fallback for
+        # devices that don't deliver a reliable stateChanged transition.
+        if self._playing and state in (QtAudio.IdleState, QtAudio.StoppedState):
+            self._check_end_of_track()
+
+    def _check_end_of_track(self):
+        if self._completion_emitted or not self._playing:
+            return
+        if self.sink is None or self.stream_device is None:
+            return
+        if self.stream_device.cursor < len(self.samples):
+            return
+
+        # The stream has supplied every decoded sample. Normally QAudioSink
+        # transitions to IdleState after draining its output buffer. Some
+        # Windows backends do not deliver that transition consistently, so
+        # also watch processedUSecs() as a small end-of-stream fallback.
+        sink_state = self.sink.state()
+        drained = sink_state in (QtAudio.IdleState, QtAudio.StoppedState)
+
+        expected_us = int(
+            max(0, len(self.samples) - self.stream_device.start_frame)
+            * 1_000_000
+            / max(1, self.sample_rate)
+        )
+        processed_us = max(0, int(self.sink.processedUSecs()))
+        time_reached_end = (
+            expected_us > 100_000
+            and processed_us >= expected_us - 20_000
+        )
+
+        if not (drained or time_reached_end):
+            return
+        if self.sink.error() != QtAudio.NoError:
+            return
+
+        self._completion_emitted = True
+        self._playing = False
+        self._paused = False
+        self.base_position_ms = self.duration_ms
+        self.positionChanged.emit(self.duration_ms)
+        self.stateChanged.emit(False)
+        self.finished.emit()
 
     def close(self):
         self.stop()

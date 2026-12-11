@@ -62,10 +62,15 @@ Write-Host "Using Inno Setup compiler: $iscc" -ForegroundColor Cyan
 & $iscc "installer\AFTERGLOW_FM.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
-$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe"
+$installer = "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe"
 if (-not (Test-Path -LiteralPath $installer)) {
     throw "Installer output was not created: $installer"
 }
 
+$hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+$checksumFile = "$installer.sha256"
+"$hash  $([System.IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath $checksumFile -Encoding ascii -NoNewline
+
 Write-Host ""
 Write-Host "SUCCESS: $installer" -ForegroundColor Green
+Write-Host "SHA256: $hash" -ForegroundColor Green

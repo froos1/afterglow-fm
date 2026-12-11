@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.5). Leave blank to build only."
+        description: "Existing GitHub Release tag to attach the Setup.exe to (e.g. v1.0.6). Leave blank to build only."
         required: false
-        default: "v1.0.5"
+        default: "v1.0.6"
         type: string
 
 permissions:
@@ -79,7 +79,7 @@ jobs:
             if (Test-Path -LiteralPath $testLog) {
               Get-Content -LiteralPath $testLog
             } else {
-              Write-Host "The Python self-test did not start or could not create its report."
+              Write-Host "The Python self-test did not start or could not create the report."
             }
             throw "Frozen diagnostic self-test failed with exit code $testExit"
           }
@@ -92,7 +92,6 @@ jobs:
             throw "Frozen diagnostic report does not contain RESULT: SUCCESS."
           }
         shell: pwsh
-
 
       - name: Verify files before creating installer
         run: |
@@ -109,7 +108,7 @@ jobs:
         run: choco install innosetup --yes --no-progress
         shell: pwsh
 
-      - name: Build Setup.exe
+      - name: Build Setup.exe and SHA256
         run: |
           New-Item -ItemType Directory -Force -Path "installer-output" | Out-Null
           $candidates = @(
@@ -124,25 +123,36 @@ jobs:
             if ($cmd) { $iscc = $cmd.Source }
           }
           if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup." }
+
           & $iscc "installer\AFTERGLOW_FM.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
-          if (-not (Test-Path "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe")) {
-            throw "Setup.exe was not created."
+
+          $installer = "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe"
+          if (-not (Test-Path -LiteralPath $installer)) {
+            throw "Setup.exe was not created: $installer"
           }
+
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksumFile = "$installer.sha256"
+          "$hash  $([System.IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath $checksumFile -Encoding ascii -NoNewline
+
+          Write-Host "Installer SHA256: $hash"
         shell: pwsh
 
-      - name: Upload installer artifact
+      - name: Upload installer artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: AFTERGLOW-FM-Setup-1.0.5
-          path: installer-output/AFTERGLOW-FM-Setup-1.0.5.exe
+          name: AFTERGLOW-FM-Setup-1.0.6
+          path: |
+            installer-output/AFTERGLOW-FM-Setup-1.0.6.exe
+            installer-output/AFTERGLOW-FM-Setup-1.0.6.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Attach installer to an existing GitHub Release
+      - name: Attach installer and checksum to GitHub Release
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.5.exe" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe" "installer-output\AFTERGLOW-FM-Setup-1.0.6.exe.sha256" --clobber
         shell: pwsh

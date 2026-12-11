@@ -5,12 +5,17 @@ import tempfile
 import traceback
 from pathlib import Path
 
+from version import APP_VERSION
+
 
 def run_packaged_self_test():
     """Verify key imports in the frozen app and persist the exact failure."""
     report_path = Path(tempfile.gettempdir()) / "afterglow_fm_self_test.log"
     required_modules = [
         "unittest",
+        "version",
+        "playback",
+        "updater",
         "numpy.testing",
         "scipy.signal",
         "av",
@@ -82,6 +87,7 @@ from ui import AfterglowWindow
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName("AFTERGLOW FM")
+    app.setApplicationVersion(APP_VERSION)
     app.setOrganizationName("AFTERGLOW")
     app.setStyle("Fusion")
     window = AfterglowWindow()

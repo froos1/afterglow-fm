@@ -4,7 +4,7 @@
 
 The Windows installer is built from the project with PyInstaller (one-folder mode) and Inno Setup. It creates:
 
-`installer-output/AFTERGLOW-FM-Setup-1.0.5.exe`
+`installer-output/AFTERGLOW-FM-Setup-1.0.6.exe`
 
 The Setup program installs the app under the current Windows user's Local AppData Programs folder. It does not require the user to install Python separately.
 
@@ -40,16 +40,22 @@ Then run `.\build_windows.ps1` again.
 
 After committing and pushing the packaging files:
 
-1. Create a new GitHub Release tagged `v1.0.5` (the existing `v1.0.0` release stays unchanged).
+1. Create a new GitHub Release tagged `v1.0.6` (the existing `v1.0.0` release stays unchanged).
 2. Open the repository on GitHub.
 3. Select **Actions → Build Windows installer**.
 3. Choose **Run workflow** on branch `main`.
-5. Keep `release_tag` as `v1.0.5` to attach the finished installer to the new release.
+5. Keep `release_tag` as `v1.0.6` to attach the finished installer to the new release.
 6. Click **Run workflow** and wait for the workflow to complete.
-7. Open **Releases → v1.0.5**. The asset `AFTERGLOW-FM-Setup-1.0.5.exe` should be attached.
+7. Open **Releases → v1.0.6**. The asset `AFTERGLOW-FM-Setup-1.0.6.exe` should be attached.
 8. You can also download the build artifact from the completed Actions run.
 
 The workflow uses a Windows runner so it builds a native Windows executable. A Linux/macOS build does not produce a Windows `.exe`.
+
+## In-app update center
+
+The installed app includes a `SOFTWARE UPDATES` button. It requests the latest stable release from GitHub, downloads the exact `AFTERGLOW-FM-Setup-x.y.z.exe` asset and its `.sha256` sidecar, verifies the downloaded installer, then launches Inno Setup after user confirmation.
+
+The updater does not embed a GitHub access token. GitHub's unauthenticated latest-release endpoint only works for a publicly readable repository. If the source repository remains private, create a separate public releases-only repository, set `UPDATE_REPOSITORY` in `updater.py` to its `owner/name`, and attach the installer plus checksum to that public repository. Never place a personal access token in the shipped app.
 
 ## User data storage
 
@@ -64,7 +70,7 @@ The source/development build stores `afterglow_library.db` and `covers/` beside 
 
 The migration helper copies both the SQLite database and cover files, then updates saved cover paths in the copied database. It does not alter the original project database or covers.
 
-1. Install AFTERGLOW FM 1.0.5.
+1. Install AFTERGLOW FM 1.0.6.
 2. Close the installed player if it is running.
 3. Open PowerShell in your existing `afterglow_fm` source folder.
 4. Activate the existing virtual environment, or run its Python executable directly.
@@ -86,7 +92,7 @@ The helper creates a backup of an existing destination database before replacing
 
 When the packaged self-test runs, it writes its import results to `%TEMP%\\afterglow_fm_self_test.log`. If a required module cannot load, the report includes the first failing import and Python traceback. GitHub Actions prints that report in the failed step log automatically.
 
-## Installer root executable fix in v1.0.5
+## Installer root executable fix in v1.0.6
 
 The Inno Setup file list now copies `dist/AFTERGLOW FM/AFTERGLOW FM.exe` explicitly to `{app}` and copies `dist/AFTERGLOW FM/_internal/` recursively to `{app}/_internal`. The GitHub Actions workflow verifies both `AFTERGLOW FM.exe` and `_internal/python311.dll` exist before compiling the installer. This prevents publishing an installer containing the runtime folder but missing the launcher.
 

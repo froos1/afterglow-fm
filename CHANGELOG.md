@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.6 — Auto-play and in-app updates
+
+- Fixed end-of-track detection with a timer-backed QAudioSink drain check and deferred track switching.
+- Added sequential, shuffle, repeat-all and repeat-one playback behavior.
+- Added an in-app Update Center that checks the latest stable GitHub Release.
+- Downloads the Windows installer and verifies its SHA-256 checksum before allowing installation.
+- Keeps the production player windowless and stores downloaded update files outside the install directory.
+
+
 ## v1.0.5 — Installer launcher packaging fix
 
 - Install the main `AFTERGLOW FM.exe` explicitly into the installation root.
